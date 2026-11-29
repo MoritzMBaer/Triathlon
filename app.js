@@ -107,17 +107,49 @@
   }
   /* Hinweise (Blatt „Hinweise“: ID, Datum, Titel, Text, Gelesen), z. B. vom Wochencheck. Ungelesene stehen oben auf Heute. */
   function putGelesen(d, id, wert) { const r = (d.hinweise || []).find((r, k) => k > 0 && r[0] === id); if (r) { while (r.length < 5) r.push(''); r[4] = wert; } }
-  function hinweisCards() {
-    const rs = ((state.data && state.data.hinweise) || []).filter((r, k) => k > 0 && r[0] && !String(r[4] || '').trim());
-    return rs.map(r => {
-      const d = normDate(r[1]), dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? fmtDay(parseISO(d)) : '';
-      const body = String(r[3] || '').split(/\n+/).filter(Boolean).map(l => `<p>${esc(l)}</p>`).join('');
-      return `<section class="card hinweis"><div class="hw-top"><span class="eyebrow">${esc(r[2] || 'Hinweis')}</span>${dt ? `<small>${dt}</small>` : ''}</div>${body}<button class="btn ghost" data-hinweis="${esc(r[0])}">Gelesen</button></section>`;
-    }).join('');
+  /* Text-Zeilen mit Kennung: „Fazit: Etwas mehr | Satz“, „Zahl: Fitness | 29 →“, „Änderung: Laufen | Di · Lauf 40 → 45 min | Grund“, „Frage: …“; sonst Absatz */
+  const hwOpen = () => ((state.data && state.data.hinweise) || []).filter((r, k) => k > 0 && r[0] && !String(r[4] || '').trim()).reverse();
+  function hwPill() {
+    const n = hwOpen().length; if (!n) return '';
+    return `<button class="hw-pill" data-hwopen aria-label="${n} ${n > 1 ? 'neue Hinweise' : 'neuer Hinweis'} anzeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n} neu</button>`;
+  }
+  function hwBlock(r) {
+    const d = normDate(r[1]), dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? fmtDay(parseISO(d)) : '';
+    let fazit = null; const zahlen = [], aend = [], fragen = [], text = [];
+    String(r[3] || '').split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(l => {
+      const m = l.match(/^(Fazit|Zahl|Änderung|Aenderung|Frage)\s*:\s*(.*)$/i), parts = m ? m[2].split('|').map(x => x.trim()) : null;
+      if (!m) text.push(l);
+      else if (/^fazit/i.test(m[1])) fazit = { label: parts[0], satz: parts.slice(1).join(' · ') };
+      else if (/^zahl/i.test(m[1])) zahlen.push({ k: parts[0], v: parts.slice(1).join(' ') });
+      else if (/^frage/i.test(m[1])) fragen.push(m[2]);
+      else aend.push(parts.length > 2 ? { sp: parts[0], t: parts[1], g: parts.slice(2).join(' · ') } : parts.length > 1 ? { sp: parts[0], t: parts[1], g: '' } : { sp: '', t: parts[0], g: '' });
+    });
+    const tone = fazit && /weniger|zu viel|entlast|vorsicht|runter/i.test(fazit.label) ? 'bad' : fazit && /passt|halten|gut so/i.test(fazit.label) ? 'ok' : 'warn';
+    const bold = t => esc(t).replace(/^(Mo|Di|Mi|Do|Fr|Sa|So)\b/, '<b>$1</b>').replace(/→\s*(.+)$/, '→ <b>$1</b>');
+    return `<section class="hw"><div class="hw-top"><small>${esc(r[2] || 'Hinweis')}${dt ? ' · ' + dt : ''}</small>${fazit ? `<span class="hw-chip ${tone}">${esc(fazit.label)}</span>` : ''}</div>`
+      + (fazit && fazit.satz ? `<p class="hw-satz">${esc(fazit.satz)}</p>` : '')
+      + (zahlen.length ? `<div class="hw-zahlen">${zahlen.slice(0, 3).map(z => `<div><span>${esc(z.k)}</span><b class="num">${esc(z.v)}</b></div>`).join('')}</div>` : '')
+      + text.map(l => `<p>${esc(l)}</p>`).join('')
+      + (aend.length ? `<div class="hw-list">${aend.map(a => `<div class="hw-row"><span class="hw-dot" style="background:var(--${a.sp ? sp(a.sp).k : 'muted'},var(--muted))"></span><div><span>${bold(a.t)}</span>${a.g ? `<small>${esc(a.g)}</small>` : ''}</div></div>`).join('')}</div>` : '')
+      + (fragen.length ? `<div class="hw-fragen"><b>Offene Fragen</b>${fragen.map(f => `<p>${esc(f)}</p>`).join('')}</div>` : '')
+      + `</section>`;
+  }
+  function renderHintSheet() {
+    const s = $('#sheet'), rs = hwOpen();
+    if (!rs.length) { state.sheetId = null; closeSheetNow(); return; }
+    const inner = `<div class="grab" aria-hidden="true"></div><div class="sheet-top"><small>${rs.length > 1 ? rs.length + ' Hinweise' : 'Hinweis'}</small><button data-close>Schließen</button></div><div class="card hw-card">${rs.map(hwBlock).join('')}<button class="btn" data-hwread="${esc(rs.map(r => r[0]).join('|'))}">Verstanden</button></div>`;
+    const sheet = s.querySelector('.sheet');
+    if (!sheet || s.hidden || s.dataset.id !== 'hw') {
+      s.innerHTML = `<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-modal="true" aria-label="Hinweise">${inner}</div></div>`;
+      s.dataset.id = 'hw'; s.hidden = false; lastSheet = inner;
+      document.documentElement.style.overflow = 'hidden';
+      U.animate(s); bindSwipe(s.querySelector('.sheet'));
+      const btn = s.querySelector('button[data-close]'); if (btn) btn.focus({ preventScroll: true });
+    } else if (inner !== lastSheet) { morph(sheet, inner); lastSheet = inner; U.animate(s); }
   }
   async function markRead(id) {
     const wert = iso(new Date()) + ' ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
-    putGelesen(state.data, id, wert); state.data._at = Date.now(); ls.set('tri:data', state.data); render();
+    putGelesen(state.data, id, wert); state.data._at = Date.now(); ls.set('tri:data', state.data);
     try { await api('gelesen', { id, wert }); outbox = outbox.filter(o => o.key !== 'hw:' + id); ls.set('tri:outbox', outbox); }
     catch (e) { if (!refused(e)) enqueue('gelesen', { id, wert }, 'hw:' + id); }
   }
@@ -1438,7 +1470,7 @@
   /* Kopf: oben Datum · Dienst und die Symbole, darunter groß der Titel (auf Heute mit Countdown) */
   function header(title, date, shift, short) {
     const sh = shift ? `<span class="shift" title="${esc(shift)}"> · ${esc(shift.replace(/ Uhr/g, ''))}</span>` : '';
-    return `<header class="head"><div class="date-row"><div class="date"><span class="d-long">${esc(date)}</span><span class="d-short">${esc(short || date)}</span>${sh}</div><div class="side">${offline() ? `<button class="iconbtn net" data-netinfo aria-label="Keine Verbindung, Datenstand anzeigen" title="Keine Verbindung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5h.01"/><path d="M8.8 15.9a4.6 4.6 0 0 1 5.2-.8"/><path d="M5.3 12.4a9.6 9.6 0 0 1 4-2.4"/><path d="M14 9.8a9.6 9.6 0 0 1 4.7 2.6"/><path d="M2 8.8a14.6 14.6 0 0 1 3.9-2.7"/><path d="M10.3 4.6A14.6 14.6 0 0 1 22 8.8"/><path d="M3 3l18 18"/></svg></button>` : ''}<button class="iconbtn${state.loading ? ' spin' : ''}" data-reload aria-label="Aktualisieren" title="Aktualisieren (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div><div class="title-row"><h1>${esc(title)}</h1>${title === 'Heute' ? headCount() : ''}</div></header>`;
+    return `<header class="head"><div class="date-row"><div class="date"><span class="d-long">${esc(date)}</span><span class="d-short">${esc(short || date)}</span>${sh}</div><div class="side">${hwPill()}${offline() ? `<button class="iconbtn net" data-netinfo aria-label="Keine Verbindung, Datenstand anzeigen" title="Keine Verbindung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5h.01"/><path d="M8.8 15.9a4.6 4.6 0 0 1 5.2-.8"/><path d="M5.3 12.4a9.6 9.6 0 0 1 4-2.4"/><path d="M14 9.8a9.6 9.6 0 0 1 4.7 2.6"/><path d="M2 8.8a14.6 14.6 0 0 1 3.9-2.7"/><path d="M10.3 4.6A14.6 14.6 0 0 1 22 8.8"/><path d="M3 3l18 18"/></svg></button>` : ''}<button class="iconbtn${state.loading ? ' spin' : ''}" data-reload aria-label="Aktualisieren" title="Aktualisieren (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div><div class="title-row"><h1>${esc(title)}</h1>${title === 'Heute' ? headCount() : ''}</div></header>`;
   }
 
   function banner() {
@@ -1481,7 +1513,7 @@
     const tmr = iso(addDays(now, 1));
     const next = M.plan.filter(p => p.date === tmr);
     const nextMain = next.find(p => sp(p.sport).fam !== 'Stabi') || next[0];
-    let left = hinweisCards() + (wide() ? '' : statusCard(M, units));
+    let left = wide() ? '' : statusCard(M, units);
     if (!units.length) left += `<section class="card" style="padding:18px"><b style="font-size:20px">Heute ist trainingsfrei</b><p style="margin:6px 0 0;color:var(--muted)">Erholung gehört zum Plan.</p></section>`;
     const def = cur ? cur.id : null;
     if (units.length && !cur && wide()) {
@@ -1821,6 +1853,7 @@
     }
   }
   function renderSheet() {
+    if (state.sheetId === 'hw') return renderHintSheet();
     const M = model(); const p = M && M.plan.find(x => x.id === state.sheetId);
     const s = $('#sheet');
     if (!p) { state.sheetId = null; closeSheetNow(); return; }
@@ -2133,6 +2166,8 @@
     const M = model();
     const q = sel => e.target.closest(sel);
     let el;
+    if (q('[data-hwopen]')) { state.sheetId = 'hw'; render(); return; }
+    if ((el = q('[data-hwread]'))) { el.dataset.hwread.split('|').forEach(markRead); closeSheet(); return; }
     /* Diagramme: Tipp zeigt den Wert genau dieser Säule, zweiter Tipp oder Tipp daneben schließt ihn */
     const hit = q('svg[data-chart] .hit'), chart = hit && hit.closest('svg');
     document.querySelectorAll('svg[data-chart]').forEach(s => { if (s !== chart) chartTip(s, null); });
@@ -2308,7 +2343,6 @@
       render(); saveCheck(M); return;
     }
     if (q('[data-checkedit]')) { state.checkEdit = true; render(); return; }
-    if ((el = q('[data-hinweis]'))) { markRead(el.dataset.hinweis); return; }
   });
 
   /* Gedrückt halten am Plus/Minus zählt schneller weiter */
