@@ -11,6 +11,7 @@
  *   ICU_KEY      API-Schlüssel von intervals.icu
  *   APP_KEY      Schlüssel der App (appSchluesselErzeugen)
  *   DRK_KALENDER Kalender-ID für die Dienste
+ *   SYNC_FEHLER  (automatisch) Zähler für Fehlversuche in Folge, für die Warn-Mail
  *
  * Diese Datei ist die Quelle im Repo. Nach Änderungen komplett in den Apps-Script-Editor kopieren
  * und unter Bereitstellen → Bereitstellungen verwalten eine neue Version der Web-App bereitstellen.
@@ -21,8 +22,13 @@ const CFG = {
   TZ: 'Europe/Berlin',
   TAGE_SYNC: 14,       // so weit zurück wird bei jedem Durchlauf abgeglichen
   TAGE_VERLAUF: 365,   // einmaliger Import der Historie
-  LOG_MAX: 300         // so viele Log-Zeilen bleiben erhalten
+  LOG_MAX: 300,        // so viele Log-Zeilen bleiben erhalten (Routine-Zeilen werden zuerst gelöscht)
+  FEHLER_MAIL_AB: 3    // nach so vielen fehlgeschlagenen Durchläufen in Folge kommt eine Mail
 };
+
+// Diese Log-Einträge sind Routine und werden beim Kürzen zuerst gelöscht.
+// Alles andere (Wochencheck, Plan geändert, Test übernommen, Fehler …) bleibt so lange wie möglich stehen.
+const LOG_ROUTINE = ['Sync', 'Einstellungen'];
 
 // Sportart im Sheet -> Typ bei intervals.icu (Kraft und Ruhe bleiben nur im Sheet)
 const SPORT = {
@@ -105,9 +111,15 @@ function syncAlles() {
       if (tst) { log_('Test übernommen', tst); einstellungenSenden_(einst_()); }
     } catch (err) { log_('Test Fehler', String(err.message || err).slice(0, 400)); }
     const f = fitnessHolen_(CFG.TAGE_SYNC);
-    log_('Sync', p + ' | Trainings: ' + t + ' | Fitness: ' + f);
+    // Nur protokollieren, wenn sich etwas getan hat (neue Einheit, Planänderung, Fehler),
+    // sonst füllt der 30-Minuten-Takt das Log und verdrängt wichtige Einträge.
+    const ges = p + ' | Trainings: ' + t + ' | Fitness: ' + f;
+    if (/[1-9]\d* (neu|geändert|gelöscht|Fehler)/.test(ges)) log_('Sync', ges);
+    syncFehler_(null);
   } catch (e) {
-    log_('Sync Fehler', String(e.message || e).slice(0, 400));
+    const msg = String(e.message || e).slice(0, 400);
+    log_('Sync Fehler', msg);
+    syncFehler_(msg);
   } finally {
     lock.releaseLock();
   }
@@ -339,8 +351,40 @@ function v_(x) {
 function log_(aktion, ergebnis) {
   const sh = blatt_('Log');
   sh.appendRow([jetzt_(), aktion, ergebnis]);
-  const ueber = sh.getLastRow() - 1 - CFG.LOG_MAX;
-  if (ueber > 0) sh.deleteRows(2, ueber);
+  let ueber = sh.getLastRow() - 1 - CFG.LOG_MAX;
+  if (ueber <= 0) return;
+  // Zuerst die ältesten Routine-Zeilen löschen (von unten nach oben, damit die Zeilennummern stimmen)
+  const akt = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]));
+  const weg = [];
+  for (let i = 0; i < akt.length && weg.length < ueber; i++) if (LOG_ROUTINE.indexOf(akt[i]) >= 0) weg.push(i + 2);
+  for (let j = weg.length - 1; j >= 0; j--) sh.deleteRow(weg[j]);
+  ueber -= weg.length;
+  // Reicht das nicht (nur wichtige Einträge übrig), erst ab doppelter Länge die ältesten löschen
+  const rest = sh.getLastRow() - 1 - 2 * CFG.LOG_MAX;
+  if (rest > 0) sh.deleteRows(2, rest);
+}
+
+/**
+ * Zählt fehlgeschlagene Durchläufe in Folge. Ab CFG.FEHLER_MAIL_AB kommt einmal eine Mail,
+ * und eine zweite, sobald der Sync wieder klappt. msg = null heißt: Durchlauf war erfolgreich.
+ */
+function syncFehler_(msg) {
+  const pr = PropertiesService.getScriptProperties();
+  const n = +(pr.getProperty('SYNC_FEHLER') || 0);
+  try {
+    const an = Session.getEffectiveUser().getEmail();
+    if (msg === null) {
+      if (n >= CFG.FEHLER_MAIL_AB && an) MailApp.sendEmail(an, 'Triathlon-Sync läuft wieder', 'Der Abgleich mit intervals.icu klappt wieder (nach ' + n + ' Fehlversuchen).');
+      if (n) pr.deleteProperty('SYNC_FEHLER');
+      return;
+    }
+    pr.setProperty('SYNC_FEHLER', String(n + 1));
+    if (n + 1 === CFG.FEHLER_MAIL_AB && an) {
+      MailApp.sendEmail(an, 'Triathlon-Sync: ' + (n + 1) + '× fehlgeschlagen',
+        'Der Abgleich Sheet ↔ intervals.icu ist ' + (n + 1) + '× in Folge fehlgeschlagen.\n\nLetzter Fehler:\n' + msg +
+        '\n\nHäufige Ursache: API-Schlüssel abgelaufen (Menü Triathlon → API-Schlüssel eintragen). Details im Blatt „Log“.');
+    }
+  } catch (e) { /* Mail darf den Sync nie stören */ }
 }
 /* =====================================================================
  * App-Schnittstelle für die Triathlon-App (GitHub Pages)
