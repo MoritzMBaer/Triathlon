@@ -12,6 +12,7 @@
  *   APP_KEY      Schlüssel der App (appSchluesselErzeugen)
  *   DRK_KALENDER Kalender-ID für die Dienste
  *   SYNC_FEHLER  (automatisch) Zähler für Fehlversuche in Folge, für die Warn-Mail
+ *   BACKUP_ORDNER (automatisch) Drive-Ordner für die wöchentliche Sicherung, siehe sicherungEinschalten
  *
  * Diese Datei ist die Quelle im Repo. Nach Änderungen komplett in den Apps-Script-Editor kopieren
  * und unter Bereitstellen → Bereitstellungen verwalten eine neue Version der Web-App bereitstellen.
@@ -23,7 +24,9 @@ const CFG = {
   TAGE_SYNC: 14,       // so weit zurück wird bei jedem Durchlauf abgeglichen
   TAGE_VERLAUF: 365,   // einmaliger Import der Historie
   LOG_MAX: 300,        // so viele Log-Zeilen bleiben erhalten (Routine-Zeilen werden zuerst gelöscht)
-  FEHLER_MAIL_AB: 3    // nach so vielen fehlgeschlagenen Durchläufen in Folge kommt eine Mail
+  FEHLER_MAIL_AB: 3,   // nach so vielen fehlgeschlagenen Durchläufen in Folge kommt eine Mail
+  BACKUP_NAME: 'Backup Triathlon-Sheet', // Ordnername in Drive (wird beim Einschalten gesucht, danach per ID)
+  BACKUP_BEHALTEN: 8   // so viele Wochen-Kopien bleiben liegen, ältere kommen in den Papierkorb
 };
 
 // Diese Log-Einträge sind Routine und werden beim Kürzen zuerst gelöscht.
@@ -56,6 +59,8 @@ function onOpen() {
     .addItem('API-Schlüssel eintragen', 'schluesselEintragen')
     .addItem('Automatik einschalten (alle 30 Min.)', 'automatikEin')
     .addItem('Automatik ausschalten', 'automatikAus')
+    .addSeparator()
+    .addItem('Wöchentliche Sicherung einschalten', 'sicherungEinschalten')
     .addToUi();
 }
 
@@ -94,6 +99,51 @@ function automatikAus_() {
   ScriptApp.getProjectTriggers()
     .filter(t => t.getHandlerFunction() === 'syncAlles')
     .forEach(t => ScriptApp.deleteTrigger(t));
+}
+
+/* ---------- Wöchentliche Sicherung ---------- */
+
+/**
+ * Einmal im Editor oder über das Menü ausführen: sucht den Drive-Ordner „Backup Triathlon-Sheet“,
+ * merkt sich seine ID, legt einen Auslöser für sonntags 3–4 Uhr an und macht gleich die erste Kopie.
+ */
+function sicherungEinschalten() {
+  const pr = PropertiesService.getScriptProperties();
+  let id = pr.getProperty('BACKUP_ORDNER');
+  if (!id) {
+    const it = DriveApp.getFoldersByName(CFG.BACKUP_NAME);
+    if (!it.hasNext()) throw new Error('Ordner „' + CFG.BACKUP_NAME + '“ nicht gefunden. Bitte in Drive anlegen.');
+    id = it.next().getId();
+    pr.setProperty('BACKUP_ORDNER', id);
+  }
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'sicherung')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sicherung').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).create();
+  sicherung();
+  log_('Sicherung', 'eingeschaltet (sonntags 3–4 Uhr, ' + CFG.BACKUP_BEHALTEN + ' Wochen)');
+}
+
+/** Kopiert das ganze Sheet in den Backup-Ordner und behält nur die neuesten CFG.BACKUP_BEHALTEN Kopien. */
+function sicherung() {
+  try {
+    const id = PropertiesService.getScriptProperties().getProperty('BACKUP_ORDNER');
+    if (!id) throw new Error('BACKUP_ORDNER fehlt, bitte sicherungEinschalten ausführen');
+    const ordner = DriveApp.getFolderById(id);
+    const ss = SpreadsheetApp.getActive();
+    const quelle = DriveApp.getFileById(ss.getId());
+    const name = quelle.getName() + ' – Sicherung ' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd');
+    quelle.makeCopy(name, ordner);
+    const kopien = [];
+    const it = ordner.getFiles();
+    while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf(' – Sicherung ') > 0) kopien.push(f); }
+    kopien.sort((a, b) => b.getDateCreated() - a.getDateCreated());
+    kopien.slice(CFG.BACKUP_BEHALTEN).forEach(f => f.setTrashed(true));
+  } catch (e) {
+    const msg = String(e.message || e).slice(0, 400);
+    log_('Sicherung Fehler', msg);
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Triathlon: Sicherung fehlgeschlagen', msg); } catch (e2) {}
+  }
 }
 
 /* ---------- Hauptabläufe ---------- */

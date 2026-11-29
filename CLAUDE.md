@@ -5,6 +5,7 @@
 - iOS zeichnet den Rand unter der Statusleiste weich (direkt nach dem Start breiter, bis zum ersten Scrollen). Scharf erst ab 18 px + safe-area Abstand (16, 14, 10 px leicht unscharf). Entschieden am 25.11.2026: 6 px, Unschärfe bewusst akzeptiert. Nicht wieder auf 18 px stellen, außer auf Wunsch. Siehe Kommentar in `index.html` beim `.app`-Padding für Handys.
 - Keine Geheimnisse ins Repo (es ist öffentlich): API-Schlüssel und App-Schlüssel liegen nur in den Skripteigenschaften des Apps Script.
 - Blatt „Log“: Der Sync schreibt nur noch, wenn sich etwas geändert hat oder ein Fehler auftrat. Beim Kürzen (300 Zeilen) werden zuerst „Sync“/„Einstellungen“ gelöscht, Einträge wie „Wochencheck“ und „Plan geändert“ bleiben stehen. Nach 3 Fehlversuchen in Folge schickt das Script eine Mail (und eine, wenn es wieder klappt).
+- Sicherung: Das Apps Script kopiert das Sheet jeden Sonntag 3–4 Uhr in den Drive-Ordner „Backup Triathlon-Sheet“ (ID in der Skripteigenschaft `BACKUP_ORDNER`) und behält 8 Kopien. Einschalten einmalig mit `sicherungEinschalten`.
 
 ## Trainingsplan planen oder ändern (Blatt „Plan“)
 
