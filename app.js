@@ -1515,7 +1515,8 @@
     const nextMain = next.find(p => sp(p.sport).fam !== 'Stabi') || next[0];
     let left = wide() ? '' : statusCard(M, units);
     if (!units.length) left += `<section class="card" style="padding:18px"><b style="font-size:20px">Heute ist trainingsfrei</b><p style="margin:6px 0 0;color:var(--muted)">Erholung gehört zum Plan.</p></section>`;
-    const def = cur ? cur.id : null;
+    /* Stabi ist optional: nur von selbst aufklappen, wenn noch eine richtige Einheit ansteht */
+    const defU = units.find(p => statusOf(p, M) !== 'done' && sp(p.sport).fam !== 'Stabi'), def = defU ? defU.id : null;
     if (units.length && !cur && wide()) {
       left += doneSummary(M, units, now);
       units.forEach(p => { if (isOpen('heute', p.id, null)) left += unitExpanded(M, p, { fold: true, showActual: true }); });
