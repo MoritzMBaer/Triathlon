@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="tri-v198">
+<meta name="app-version" content="tri-v200">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Triathlon</title>
 <script>
@@ -969,9 +969,9 @@ kbd{font-family:var(--round);font-size:12px;font-weight:700;line-height:1;min-wi
 .chart svg[data-scrub]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chart .hit{fill:transparent}
 .chart .hit.bar.on{fill:var(--fg);fill-opacity:.06}
-.ctip{position:absolute;left:0;top:0;will-change:transform;z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:1px;background:var(--ink);color:var(--on-ink);border-radius:10px;padding:7px 10px;font-size:12px;white-space:nowrap;box-shadow:var(--shadow)}
+.ctip{position:absolute;left:0;top:0;will-change:transform;z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:1px;background:var(--ink);color:var(--on-ink);border-radius:10px;padding:7px 10px;font-size:12px;white-space:nowrap;max-width:calc(100% - 16px);box-shadow:var(--shadow)}
 .ctip b{font-size:12px}
-.ctip span{font-family:var(--round);font-variant-numeric:tabular-nums;opacity:.85}
+.ctip span{white-space:normal;font-family:var(--round);font-variant-numeric:tabular-nums;opacity:.85}
 .ex-body{display:flex;flex-direction:column;gap:12px}
 .ex-l,.ex-r,.mob-r{display:flex;flex-direction:column;gap:12px;min-width:0}
 .ex-l:empty{display:none}
