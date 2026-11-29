@@ -1635,7 +1635,10 @@
       /* Kraft: Aufzeichnungen der Uhr plus abgehakte Einheiten ohne Aufzeichnung, Zeit statt Strecke */
       const xs = rec.filter(t => sp(t.sport).fam === 'Kraft'), ps = M.plan.filter(p => p.date >= from && p.date <= today() && sp(p.sport).fam === 'Kraft' && p.done && !M.match[p.id]);
       const n = xs.length + ps.length, min = xs.reduce((a, t) => a + (t.dur || 0), 0) + ps.reduce((a, p) => a + (p.dur || 0), 0);
-      return `<div class="sprow" style="${cv('kraft')}"><span class="ic">${ICON.kraft}</span><span><b>Kraft</b><small>${n === 1 ? '1 Einheit' : n + ' Einheiten'}</small></span><span class="spv"><b class="num">${n ? fmtH(min) : '–'}</b></span></div>`;
+      /* Bewegtes Gewicht: kg × Wiederholungen je Satz, bei „je Hand“ doppelt; ab 1000 kg in Tonnen */
+      const kg = M.klog.filter(r => r.date >= from && r.date <= today() && r.kg && r.reps).reduce((a, r) => { const lb = U.lib(r.ex); return a + r.kg * r.reps * (lb && lb.per === 'je Hand' ? 2 : 1); }, 0);
+      const vol = kg >= 1000 ? (kg / 1000).toLocaleString('de-DE', { maximumFractionDigits: kg >= 1e5 ? 0 : 1 }) + ' t' : Math.round(kg).toLocaleString('de-DE') + ' kg';
+      return `<div class="sprow" style="${cv('kraft')}"><span class="ic">${ICON.kraft}</span><span><b>Kraft</b><small>${n === 1 ? '1 Einheit' : n + ' Einheiten'}</small></span><span class="spv">${kg ? `<b class="num">${vol}</b><small class="num">${fmtH(min)}</small>` : `<b class="num">${n ? fmtH(min) : '–'}</b>`}</span></div>`;
     })()}</section>`);
     h += '</div><div class="pcol pk">' + stunden + '</div></div>';
     return h;
