@@ -1631,7 +1631,12 @@
     h = h.replace('<!--A-->', `<section class="card pcard" style="order:5"><span class="eyebrow">Seit Planstart · ${fmtShort(parseISO(from))}</span>${[['Schwimmen', 'swim'], ['Rad', 'bike'], ['Laufen', 'run']].map(([f, k]) => {
       const xs = rec.filter(t => sp(t.sport).fam === f), km = xs.reduce((a, t) => a + (t.km || 0), 0), min = xs.reduce((a, t) => a + (t.dur || 0), 0);
       return `<div class="sprow" style="${cv(k)}"><span class="ic">${ICON[k]}</span><span><b>${f}</b><small>${xs.length === 1 ? '1 Einheit' : xs.length + ' Einheiten'}</small></span><span class="spv"><b class="num">${f === 'Schwimmen' ? Math.round(km * 1000).toLocaleString('de-DE') + ' m' : Math.round(km).toLocaleString('de-DE') + ' km'}</b><small class="num">${xs.length ? fmtH(min) : '–'}</small></span></div>`;
-    }).join('')}</section>`);
+    }).join('')}${(() => {
+      /* Kraft: Aufzeichnungen der Uhr plus abgehakte Einheiten ohne Aufzeichnung, Zeit statt Strecke */
+      const xs = rec.filter(t => sp(t.sport).fam === 'Kraft'), ps = M.plan.filter(p => p.date >= from && p.date <= today() && sp(p.sport).fam === 'Kraft' && p.done && !M.match[p.id]);
+      const n = xs.length + ps.length, min = xs.reduce((a, t) => a + (t.dur || 0), 0) + ps.reduce((a, p) => a + (p.dur || 0), 0);
+      return `<div class="sprow" style="${cv('kraft')}"><span class="ic">${ICON.kraft}</span><span><b>Kraft</b><small>${n === 1 ? '1 Einheit' : n + ' Einheiten'}</small></span><span class="spv"><b class="num">${n ? fmtH(min) : '–'}</b></span></div>`;
+    })()}</section>`);
     h += '</div><div class="pcol pk">' + stunden + '</div></div>';
     return h;
   }
