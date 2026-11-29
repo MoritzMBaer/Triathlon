@@ -1738,7 +1738,7 @@
       if (w.plan) g += `<rect x="${x0.toFixed(1)}" y="${y(w.plan).toFixed(1)}" width="${wd.toFixed(1)}" height="${(y(0) - y(w.plan)).toFixed(1)}" rx="5" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
       g += `<text x="${x0 + wd / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${w.cur ? 'var(--fg)' : 'var(--muted)'}" font-weight="${w.cur ? 700 : 400}">KW${isoWeek(w.a)}</text>`;
       const parts = KS.filter(k => w.by[k] >= 1 / 60).map(k => NM[k] + ' ' + fmtH(Math.round(w.by[k] * 60)));
-      g += `<rect class="hit bar" x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}" rx="8" data-gx="${(x0 + wd / 2).toFixed(1)}" data-tip="${esc('KW ' + isoWeek(w.a) + ' · ' + fmtShort(w.a) + '|Geplant ' + fmtH(Math.round(w.plan * 60)) + ' · Absolviert ' + fmtH(Math.round(w.act * 60)) + (parts.length ? ' (' + parts.join(', ') + ')' : ''))}"/>`;
+      g += `<rect class="hit bar" x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}" rx="8" data-gx="${(x0 + wd / 2).toFixed(1)}" data-tip="${esc('KW ' + isoWeek(w.a) + ' · ' + fmtShort(w.a) + '|Geplant ' + fmtH(Math.round(w.plan * 60)) + ' · Absolviert ' + fmtH(Math.round(w.act * 60)) + (parts.length ? '|' + parts.join(' · ') : ''))}"/>`;
     });
     return `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" data-chart aria-label="Wochenstunden geplant und absolviert, nach Sportart. Mit den Pfeiltasten durch die Wochen gehen.">${g}</svg>`;
   }
@@ -2429,9 +2429,9 @@
     if (!hit) { if (tip) tip.hidden = true; if (guide) guide.setAttribute('opacity', 0); if (dot) dot.setAttribute('opacity', 0); return; }
     hit.classList.add('on');
     if (!tip) { tip = document.createElement('div'); tip.className = 'ctip'; tip.setAttribute('role', 'status'); box.appendChild(tip); }
-    const [a, b] = hit.dataset.tip.split('|');
-    if (!tip.firstChild) tip.innerHTML = '<b></b><span></span>';
-    tip.firstChild.textContent = a; tip.lastChild.textContent = b;
+    const L = hit.dataset.tip.split('|');
+    if (tip.children.length !== L.length) tip.innerHTML = '<b></b>' + '<span></span>'.repeat(L.length - 1);
+    L.forEach((t, i) => { tip.children[i].textContent = t; });
     tip.hidden = false;
     const gx = +hit.dataset.gx;
     if (guide) { guide.setAttribute('x1', gx); guide.setAttribute('x2', gx); guide.setAttribute('opacity', .5); }
