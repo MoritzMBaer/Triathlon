@@ -1242,24 +1242,42 @@
     if (kind(U.lib(ex.name), ex) === 'time' && d.ex[i].every(x => x.ok)) { const nx = d.ex.findIndex(x => x.some(y => !y.ok)); if (nx >= 0) { state.active[p.id] = nx; state.scrollEx = p.id; } }
   }
   let audio = null;
+  /* Audio vorbereiten. Die iPhone-Audio-Session muss VOR dem AudioContext feststehen: ein späterer Wechsel
+     (früher erst beim Ablauf des Timers) unterbricht den laufenden Context, dann bleibt der Ton stumm. */
+  function audioCtx() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'transient') navigator.audioSession.type = 'transient'; } catch (e) { /* egal */ }
+    if (audio && audio.state === 'closed') audio = null;
+    return audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  }
+  /* Beim Tipp auf Start: Context freischalten und einen unhörbaren Ton spielen, damit iOS ihn für später zulässt */
+  function beepInit() {
+    try {
+      const a = audioCtx();
+      if (a.state !== 'running') a.resume();
+      const o = a.createOscillator(), g = a.createGain();
+      g.gain.value = 0.0001; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.05);
+    } catch (e) { /* egal */ }
+  }
   /* Signal am Ende von Timer und Pause: drei aufsteigende Glockentöne, Vibration wo möglich */
+  function chime(a) {
+    const t0 = a.currentTime + 0.05;
+    [[0, 784], [0.16, 1047], [0.32, 1319]].forEach(([dt, fq]) => {
+      [[1, 0.42], [2, 0.14]].forEach(([mul, vol]) => { /* Grundton plus leiser Oberton klingt wie eine kleine Glocke */
+        const o = a.createOscillator(), g = a.createGain();
+        o.type = 'sine'; o.frequency.value = fq * mul; o.connect(g); g.connect(a.destination);
+        g.gain.setValueAtTime(0.0001, t0 + dt);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + dt + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.75);
+        o.start(t0 + dt); o.stop(t0 + dt + 0.78);
+      });
+    });
+  }
   function beep() {
     try {
-      /* iPhone: kurzer Hinweiston, Musik wird nur kurz leiser statt gestoppt */
-      if (navigator.audioSession) navigator.audioSession.type = 'transient';
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === 'suspended') audio.resume();
-      const t0 = audio.currentTime + 0.02;
-      [[0, 784], [0.16, 1047], [0.32, 1319]].forEach(([dt, fq]) => {
-        [[1, 0.42], [2, 0.14]].forEach(([mul, vol]) => { /* Grundton plus leiser Oberton klingt wie eine kleine Glocke */
-          const o = audio.createOscillator(), g = audio.createGain();
-          o.type = 'sine'; o.frequency.value = fq * mul; o.connect(g); g.connect(audio.destination);
-          g.gain.setValueAtTime(0.0001, t0 + dt);
-          g.gain.exponentialRampToValueAtTime(vol, t0 + dt + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.75);
-          o.start(t0 + dt); o.stop(t0 + dt + 0.78);
-        });
-      });
+      const a = audioCtx();
+      /* iOS kann den Context zwischendurch anhalten („suspended“/„interrupted“): erst wieder anwerfen, dann spielen */
+      if (a.state === 'running') chime(a);
+      else a.resume().then(() => chime(a)).catch(() => {});
     } catch (e) { /* kein Ton möglich */ }
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]); } catch (e) { /* egal */ }
     const el = document.getElementById('kt-rest') || document.getElementById('restbar') || document.getElementById('timer');
@@ -2363,7 +2381,6 @@
     }, 420);
   });
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, stopHold));
-  function beepInit() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { /* egal */ } }
   document.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.note != null) { saveNote(e.target.dataset.note, e.target.value.trim()); return; }
     const el = e.target.closest('[data-kg]'); if (!el) return;
