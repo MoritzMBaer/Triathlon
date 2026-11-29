@@ -358,6 +358,8 @@
     if ((m = s.match(/^(\d+)-(\d+)%\s*Pace\s*(.*)$/))) return pc ? { t: pc[1] + ':' + pc[2] + '–' + pc[3] + ' /km', l: m[3], v: TPACE / (+pc[1] * 60 + +pc[2]) } : { t: paceAt(m[2]) + '–' + paceAt(m[1]) + ' /km', l: m[3] || cue, v: m[2] / 100 };
     /* Rad in % der FTP: Watt aus dem Blatt „Einstellungen“, auf 5 W gerundet (wie beim Senden an intervals.icu) */
     if ((m = s.match(/^(\d+)-(\d+)%\s*(.*)$/))) return { t: r5(m[1] * FTP / 100) + '–' + r5(m[2] * FTP / 100) + ' W', l: m[3] || cue, v: m[1] / 100 };
+    /* Ein einzelner Wert in % der FTP (Zwift-Einheiten, Zwift kennt keinen Bereich): ungerundet wie bei intervals.icu */
+    if ((m = s.match(/^(\d+)%(?!\s*(?:LTHR|Pace))\s*(.*)$/))) return { t: Math.round(m[1] * FTP / 100) + ' W', l: m[2] || cue, v: m[1] / 100 };
     if ((m = s.match(/^([\d:]+)-([\d:]+)\/km Pace\s*(.*)$/))) { const [mm, ss] = m[1].split(':').map(Number); return { t: m[1] + '–' + m[2] + ' /km', l: m[3] || cue, v: TPACE / ((mm || 7) * 60 + (ss || 0)) }; }
     const pm = s.match(/^(.*?)\.?\s*(\d+) s Pause\s*$/);
     if (pm) return { t: 'Pause ' + pm[2] + ' s', l: pm[1], pause: true, v: 0 };

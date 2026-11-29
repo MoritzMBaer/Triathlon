@@ -9,8 +9,8 @@
 
 - Sportart „Stabi“ (früher „Mobility“): Dehnen, Mobilisieren und Kräftigen ohne Geräte für zu Hause. Blackroll und Massagepistole stehen nicht in der Einheit, sondern nur als Nachschlage-Karte auf der Seite Heute (nicht im Plan, ohne Abhaken).
 - Schwimm-Material (Flossen, Pullbuoy, Paddles, Brett, Schnorchel) steht im Workout am Schritt als „… mit Flossen“ bzw. „mit Pullbuoy und Paddles“. Daraus baut die App unten in der Einheit die Zeile „Material“. Schnorchel nur, wenn eine Übung ihn wirklich braucht.
-- Rad: Ausfahren in Stufen mit sinkender Leistung, insgesamt 5 min: „- 2m 55-60%“, „- 2m 50-55%“, „- 1m 45-50%“ (statt einem Block 48-57 %).
-- Rad-Grundlage: bei „Rad (Zwift)“ 65-72 % (Zwift zeigt nur die Mitte des Bereichs, bei 59-72 % war das zu locker), bei „Rad“ draußen mit dem Edge 59-72 %. Lockere Rolle und Erholung bleiben bei 59-72 %.
+- Rad: Ausfahren in Stufen mit sinkender Leistung, insgesamt 5 min: auf Zwift „- 2m 58%“, „- 2m 52%“, „- 1m 47%“, draußen 55-60 %, 50-55 %, 45-50 %.
+- Rad (Zwift): je Schritt ein einzelner Wert in % der FTP, weil Zwift keinen Bereich kennt („- 45m 68%“). Grundlage 68 %, lockere Rolle 65 %, Aufwärmen 55 %, Sweet Spot 89 %, Erholung dazwischen 60 %. Draußen („Rad“, Edge mit Powermeter) Bereiche, Grundlage 59-72 %.
 - Titel im Blatt „Plan“: Kraft und Stabi ohne Varianten-Buchstaben („Kraft“, nicht „Kraft A“). Die App blendet solche Buchstaben ohnehin aus.
 
 - Vorher immer beide Kalender prüfen: den Dienstkalender und den privaten Hauptkalender. Ganztägige private Termine (Ausflüge, Lehrgänge, Reisen) sind keine Trainingstage, höchstens Stabi.
