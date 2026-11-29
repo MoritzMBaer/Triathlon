@@ -1626,12 +1626,20 @@
     h += '</div><div class="pcol">';
     h += `<section class="card pcard chart" style="order:2"><span class="eyebrow">Trainingslast und Ermüdung · 12 Wochen</span>${fitChart(F.slice(-84))}<div class="clegend"><span><i style="background:var(--bike)"></i>Trainingslast</span><span><i style="background:var(--faint)"></i>Ermüdung</span></div></section>`;
     h += saisonCard(M);
-    const stunden = `<section class="card pcard chart" style="order:4"><span class="eyebrow">Stunden pro Woche</span>${weekChart(M)}<div class="clegend"><span><i style="background:var(--fill)"></i>Geplant</span><span><i style="background:var(--fg)"></i>Absolviert</span></div></section>`;
+    const stunden = `<section class="card pcard chart" style="order:4"><span class="eyebrow">Stunden pro Woche</span>${weekChart(M)}<div class="clegend">${[['swim', 'Schwimmen'], ['bike', 'Rad'], ['run', 'Laufen'], ['kraft', 'Kraft']].map(([k, n]) => `<span><i style="background:var(--${k})"></i>${n}</span>`).join('')}<span><i class="dash"></i>Geplant</span></div></section>`;
     const rec = M.trainings.filter(t => t.date >= from && t.date <= today());
     h = h.replace('<!--A-->', `<section class="card pcard" style="order:5"><span class="eyebrow">Seit Planstart · ${fmtShort(parseISO(from))}</span>${[['Schwimmen', 'swim'], ['Rad', 'bike'], ['Laufen', 'run']].map(([f, k]) => {
       const xs = rec.filter(t => sp(t.sport).fam === f), km = xs.reduce((a, t) => a + (t.km || 0), 0), min = xs.reduce((a, t) => a + (t.dur || 0), 0);
       return `<div class="sprow" style="${cv(k)}"><span class="ic">${ICON[k]}</span><span><b>${f}</b><small>${xs.length === 1 ? '1 Einheit' : xs.length + ' Einheiten'}</small></span><span class="spv"><b class="num">${f === 'Schwimmen' ? Math.round(km * 1000).toLocaleString('de-DE') + ' m' : Math.round(km).toLocaleString('de-DE') + ' km'}</b><small class="num">${xs.length ? fmtH(min) : '–'}</small></span></div>`;
-    }).join('')}</section>`);
+    }).join('')}${(() => {
+      /* Kraft: Aufzeichnungen der Uhr plus abgehakte Einheiten ohne Aufzeichnung, Zeit statt Strecke */
+      const xs = rec.filter(t => sp(t.sport).fam === 'Kraft'), ps = M.plan.filter(p => p.date >= from && p.date <= today() && sp(p.sport).fam === 'Kraft' && p.done && !M.match[p.id]);
+      const n = xs.length + ps.length, min = xs.reduce((a, t) => a + (t.dur || 0), 0) + ps.reduce((a, p) => a + (p.dur || 0), 0);
+      /* Bewegtes Gewicht: kg × Wiederholungen je Satz, bei „je Hand“ doppelt; ab 1000 kg in Tonnen */
+      const kg = M.klog.filter(r => r.date >= from && r.date <= today() && r.kg && r.reps).reduce((a, r) => { const lb = U.lib(r.ex); return a + r.kg * r.reps * (lb && lb.per === 'je Hand' ? 2 : 1); }, 0);
+      const vol = kg >= 1000 ? (kg / 1000).toLocaleString('de-DE', { maximumFractionDigits: kg >= 1e5 ? 0 : 1 }) + ' t' : Math.round(kg).toLocaleString('de-DE') + ' kg';
+      return `<div class="sprow" style="${cv('kraft')}"><span class="ic">${ICON.kraft}</span><span><b>Kraft</b><small>${n === 1 ? '1 Einheit' : n + ' Einheiten'}</small></span><span class="spv">${kg ? `<b class="num">${vol}</b><small class="num">${fmtH(min)}</small>` : `<b class="num">${n ? fmtH(min) : '–'}</b>`}</span></div>`;
+    })()}</section>`);
     h += '</div><div class="pcol pk">' + stunden + '</div></div>';
     return h;
   }
@@ -1652,27 +1660,38 @@
     const hits = F.map((f, i) => `<rect class="hit" x="${(x(i) - cw / 2).toFixed(1)}" y="${pt}" width="${cw.toFixed(1)}" height="${H - pt - pb}" fill="transparent" data-gx="${x(i).toFixed(1)}" data-gy="${f.ctl == null ? '' : y(f.ctl).toFixed(1)}" data-tip="${esc(WDS[parseISO(f.date).getDay()] + ', ' + fmtShort(parseISO(f.date)) + '|Trainingslast ' + (f.ctl == null ? '–' : Math.round(f.ctl)) + ' · Ermüdung ' + (f.atl == null ? '–' : Math.round(f.atl)) + ' · Form ' + (f.ctl == null || f.atl == null ? '–' : (f.ctl - f.atl > 0 ? '+' : '') + Math.round(f.ctl - f.atl)))}"/>`).join('');
     return `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" data-chart data-scrub aria-label="Verlauf von Trainingslast und Ermüdung. Mit den Pfeiltasten durch die Tage gehen.">${g}<path d="${area}" fill="var(--bike-t)"/><path d="${line('atl')}" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 3"/><path d="${line('ctl')}" fill="none" stroke="var(--bike)" stroke-width="2.5"/>${L.ctl != null ? `<circle cx="${x(F.length - 1)}" cy="${y(L.ctl)}" r="4" fill="var(--bike)"/>` : ''}${lbl}<line class="guide" x1="0" x2="0" y1="${pt}" y2="${H - pb}" stroke="var(--muted)" stroke-width="1" opacity="0"/><circle class="gdot" r="4.5" fill="var(--bike)" stroke="var(--card)" stroke-width="2" opacity="0"/>${hits}</svg>`;
   }
+  /* Wochenstunden: absolviert als Stapel je Sportart, geplant als gestrichelter Rahmen */
   function weekChart(M) {
-    const start = addDays(monday(new Date()), -5 * 7), weeks = [];
+    const start = addDays(monday(new Date()), -5 * 7), weeks = [], KS = ['swim', 'bike', 'run', 'kraft'];
     for (let w = 0; w < 9; w++) {
       const a = addDays(start, w * 7), b = addDays(a, 6), A = iso(a), B = iso(b);
       const plan = M.plan.filter(p => p.date >= A && p.date <= B && sp(p.sport).ring).reduce((s, p) => s + p.dur, 0) / 60;
-      const act = A <= today() ? (M.trainings.filter(t => t.date >= A && t.date <= B && sp(t.sport).ring).reduce((s, t) => s + (t.dur || 0), 0) + M.plan.filter(p => p.date >= A && p.date <= B && sp(p.sport).fam === 'Kraft' && p.done && !M.match[p.id]).reduce((s, p) => s + p.dur, 0)) / 60 : 0;
-      weeks.push({ a, plan, act, cur: today() >= A && today() <= B });
+      const by = { swim: 0, bike: 0, run: 0, kraft: 0 };
+      if (A <= today()) {
+        M.trainings.filter(t => t.date >= A && t.date <= B && sp(t.sport).ring).forEach(t => { by[sp(t.sport).k] += (t.dur || 0) / 60; });
+        M.plan.filter(p => p.date >= A && p.date <= B && sp(p.sport).fam === 'Kraft' && p.done && !M.match[p.id]).forEach(p => { by.kraft += p.dur / 60; });
+      }
+      weeks.push({ a, plan, by, act: KS.reduce((s, k) => s + by[k], 0), cur: today() >= A && today() <= B });
     }
     const W = 600, H = wide() ? 330 : 200, pl = 30, pr = 6, pt = 10, pb = 24;
     const max = Math.max(2, Math.ceil(Math.max(...weeks.map(w => Math.max(w.plan, w.act)))));
     const bw = (W - pl - pr) / weeks.length, y = v => pt + (H - pt - pb) * (1 - v / max);
+    const NM = { swim: 'Schwimmen', bike: 'Rad', run: 'Laufen', kraft: 'Kraft' };
     let g = '';
     for (let v = 0; v <= max; v += max > 8 ? 4 : 2) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
     weeks.forEach((w, i) => {
       const x0 = pl + i * bw + bw * 0.18, wd = bw * 0.64;
-      if (w.plan) g += `<rect x="${x0}" y="${y(w.plan)}" width="${wd}" height="${y(0) - y(w.plan)}" rx="5" fill="var(--fill)"/>`;
-      if (w.act) g += `<rect x="${x0 + wd * 0.22}" y="${y(w.act)}" width="${wd * 0.56}" height="${y(0) - y(w.act)}" rx="4" fill="var(--fg)"/>`;
+      if (w.act) {
+        let acc = 0, st = '';
+        for (const k of KS) if (w.by[k]) { st += `<rect x="${x0.toFixed(1)}" y="${y(acc + w.by[k]).toFixed(1)}" width="${wd.toFixed(1)}" height="${(y(acc) - y(acc + w.by[k])).toFixed(1)}" fill="var(--${k})"/>`; acc += w.by[k]; }
+        g += `<clipPath id="wkc${i}"><rect x="${x0.toFixed(1)}" y="${y(w.act).toFixed(1)}" width="${wd.toFixed(1)}" height="${(y(0) - y(w.act)).toFixed(1)}" rx="5"/></clipPath><g clip-path="url(#wkc${i})">${st}</g>`;
+      }
+      if (w.plan) g += `<rect x="${x0.toFixed(1)}" y="${y(w.plan).toFixed(1)}" width="${wd.toFixed(1)}" height="${(y(0) - y(w.plan)).toFixed(1)}" rx="5" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
       g += `<text x="${x0 + wd / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${w.cur ? 'var(--fg)' : 'var(--muted)'}" font-weight="${w.cur ? 700 : 400}">KW${isoWeek(w.a)}</text>`;
-      g += `<rect class="hit bar" x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}" rx="8" data-gx="${(x0 + wd / 2).toFixed(1)}" data-tip="${esc('KW ' + isoWeek(w.a) + ' · ' + fmtShort(w.a) + '|Geplant ' + fmtH(Math.round(w.plan * 60)) + ' · Absolviert ' + fmtH(Math.round(w.act * 60)))}"/>`;
+      const parts = KS.filter(k => w.by[k] >= 1 / 60).map(k => NM[k] + ' ' + fmtH(Math.round(w.by[k] * 60)));
+      g += `<rect class="hit bar" x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}" rx="8" data-gx="${(x0 + wd / 2).toFixed(1)}" data-tip="${esc('KW ' + isoWeek(w.a) + ' · ' + fmtShort(w.a) + '|Geplant ' + fmtH(Math.round(w.plan * 60)) + ' · Absolviert ' + fmtH(Math.round(w.act * 60)) + (parts.length ? ' (' + parts.join(', ') + ')' : ''))}"/>`;
     });
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" data-chart aria-label="Wochenstunden geplant und absolviert. Mit den Pfeiltasten durch die Wochen gehen.">${g}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" data-chart aria-label="Wochenstunden geplant und absolviert, nach Sportart. Mit den Pfeiltasten durch die Wochen gehen.">${g}</svg>`;
   }
   function viewSetup() {
     const c = state.cfg || {};
