@@ -351,7 +351,7 @@ function log_(aktion, ergebnis) {
  * ===================================================================== */
 
 const APP = {
-  BLAETTER: { plan: 'Plan', trainings: 'Trainings', fitness: 'Fitness', kraftlog: 'Kraftlog', check: 'Check', einstellungen: 'Einstellungen', geraete: 'Geräte', saison: 'Saison' }
+  BLAETTER: { plan: 'Plan', trainings: 'Trainings', fitness: 'Fitness', kraftlog: 'Kraftlog', check: 'Check', einstellungen: 'Einstellungen', geraete: 'Geräte', saison: 'Saison', hinweise: 'Hinweise' }
 };
 
 /** Einmal im Editor ausführen: erzeugt den App-Schlüssel und zeigt ihn im Ausführungsprotokoll. */
@@ -385,6 +385,7 @@ function doPost(e) {
       if (b.action === 'kraft') return appKraft_(b.id, b.zeilen || []);
       if (b.action === 'check') return appCheck_(b);
       if (b.action === 'notiz') return appNotiz_(b);
+      if (b.action === 'gelesen') return appGelesen_(b.id, b.wert || '');
       throw new Error('Unbekannte Aktion');
     } finally {
       lock.releaseLock();
@@ -468,6 +469,18 @@ function appCheck_(b) {
   ziel.setNumberFormat('@');
   ziel.setValues([zeile]);
   return { datum: b.datum };
+}
+
+/* Hinweis abhaken: Blatt "Hinweise" (ID, Datum, Titel, Text, Gelesen), Spalte E bekommt den Zeitpunkt.
+   Die Zeilen schreibt z. B. der wöchentliche Plan-Check; die App zeigt ungelesene oben auf Heute. */
+function appGelesen_(id, wert) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(APP.BLAETTER.hinweise);
+  if (!sh || sh.getLastRow() < 2) throw new Error('Hinweis nicht gefunden');
+  const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues().map(r => r[0]);
+  const i = ids.indexOf(String(id));
+  if (i < 0) throw new Error('Hinweis nicht gefunden');
+  sh.getRange(i + 2, 5).setNumberFormat('@').setValue(wert || jetzt_());
+  return { id: id };
 }
 
 /* Eigene Notiz je Kraftübung (z. B. Sitz- und Polstereinstellung am Gerät) im Blatt "Geräte" */

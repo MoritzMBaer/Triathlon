@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="tri-v196">
+<meta name="app-version" content="tri-v197">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Triathlon</title>
 <script>
@@ -89,6 +89,11 @@ input{font:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .card{background:var(--card);border-radius:24px}
+.hinweis{padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.hinweis .hw-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hinweis .hw-top small{color:var(--muted);font-size:13px}
+.hinweis p{margin:0;font-size:15px;line-height:1.4}
+.hinweis .btn{margin-top:6px;align-self:flex-start;min-height:40px;padding:9px 16px}
 .banner{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .banner.err{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .banner b{font-size:15px}

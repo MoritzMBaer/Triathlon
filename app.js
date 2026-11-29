@@ -102,7 +102,24 @@
       if (o.action === 'check') putCheck(d, o.payload);
       if (o.action === 'notiz') putNote(d, o.payload);
       if (o.action === 'kraft') putKraft(d, o.payload);
+      if (o.action === 'gelesen') putGelesen(d, o.payload.id, o.payload.wert);
     });
+  }
+  /* Hinweise (Blatt „Hinweise“: ID, Datum, Titel, Text, Gelesen), z. B. vom Wochencheck. Ungelesene stehen oben auf Heute. */
+  function putGelesen(d, id, wert) { const r = (d.hinweise || []).find((r, k) => k > 0 && r[0] === id); if (r) { while (r.length < 5) r.push(''); r[4] = wert; } }
+  function hinweisCards() {
+    const rs = ((state.data && state.data.hinweise) || []).filter((r, k) => k > 0 && r[0] && !String(r[4] || '').trim());
+    return rs.map(r => {
+      const d = normDate(r[1]), dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? fmtDay(parseISO(d)) : '';
+      const body = String(r[3] || '').split(/\n+/).filter(Boolean).map(l => `<p>${esc(l)}</p>`).join('');
+      return `<section class="card hinweis"><div class="hw-top"><span class="eyebrow">${esc(r[2] || 'Hinweis')}</span>${dt ? `<small>${dt}</small>` : ''}</div>${body}<button class="btn ghost" data-hinweis="${esc(r[0])}">Gelesen</button></section>`;
+    }).join('');
+  }
+  async function markRead(id) {
+    const wert = iso(new Date()) + ' ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+    putGelesen(state.data, id, wert); state.data._at = Date.now(); ls.set('tri:data', state.data); render();
+    try { await api('gelesen', { id, wert }); outbox = outbox.filter(o => o.key !== 'hw:' + id); ls.set('tri:outbox', outbox); }
+    catch (e) { if (!refused(e)) enqueue('gelesen', { id, wert }, 'hw:' + id); }
   }
   function putNote(d, n) {
     const rows = d.geraete && d.geraete.length ? d.geraete : (d.geraete = [['Übung', 'Einstellung', 'Geändert']]);
@@ -1464,7 +1481,7 @@
     const tmr = iso(addDays(now, 1));
     const next = M.plan.filter(p => p.date === tmr);
     const nextMain = next.find(p => sp(p.sport).fam !== 'Stabi') || next[0];
-    let left = wide() ? '' : statusCard(M, units);
+    let left = hinweisCards() + (wide() ? '' : statusCard(M, units));
     if (!units.length) left += `<section class="card" style="padding:18px"><b style="font-size:20px">Heute ist trainingsfrei</b><p style="margin:6px 0 0;color:var(--muted)">Erholung gehört zum Plan.</p></section>`;
     const def = cur ? cur.id : null;
     if (units.length && !cur && wide()) {
@@ -2291,6 +2308,7 @@
       render(); saveCheck(M); return;
     }
     if (q('[data-checkedit]')) { state.checkEdit = true; render(); return; }
+    if ((el = q('[data-hinweis]'))) { markRead(el.dataset.hinweis); return; }
   });
 
   /* Gedrückt halten am Plus/Minus zählt schneller weiter */
