@@ -86,17 +86,17 @@
       props: ['kh2'] },
     /* ---------- Übungen vom Bikefit/Physio (Stabi und Kraft) ---------- */
     { re: /^single leg rdl.*(kurzhantel|hantel)/i, m: ['hamstrings','gesaess'], t: 'w', sides: 2, inc: 2, start: 10, per: 'in der Hand',
-      how: 'Auf einem Bein stehen, die Kurzhantel in der Hand auf der Seite des Standbeins, das Standknie leicht gebeugt. Aus der Hüfte nach vorn neigen, das freie Bein geht gestreckt nach hinten, die Hantel sinkt nah am Standbein bis etwa zum Schienbein. Unten das Becken über dem Standbein leicht nach innen drehen: Die Hüfte des freien Beins sinkt ein wenig Richtung Boden, bis du tief im Gesäß des Standbeins Spannung spürst. Über das Gesäß wieder aufrichten. Erst alle Wiederholungen auf einer Seite, dann wechseln.',
+      how: 'Schrittstellung: Das vordere Bein ist das Standbein, das Knie leicht gebeugt. Das hintere Bein steht gestreckt schräg nach hinten, der Fuß am Boden mit der Ferse gegen eine Wand (ohne Wand nur mit den Zehen am Boden). Es gibt bloß Halt, das Gewicht liegt fast ganz vorn. Die Kurzhantel in der Hand auf der Gegenseite, also auf der Seite des hinteren Beins. Aus der Hüfte nach vorn neigen und dabei den Oberkörper leicht zum Standbein drehen, die Hantel sinkt vor dem Standbein Richtung Knie bis Schienbein, das hintere Bein bleibt an der Wand. Unten das Becken über dem Standbein leicht nach innen drehen: Die Hüfte des hinteren Beins sinkt ein wenig Richtung Boden, bis du tief im Gesäß des Standbeins Spannung spürst. Über das Gesäß wieder aufrichten. Erst alle Wiederholungen auf einer Seite, dann wechseln.',
       cue: 'Das Standknie bleibt stabil über dem Fuß und fällt nicht nach innen, nur das Becken dreht. Rücken lang, langsam absenken.',
-      A: P('60 13,60 21,60 46,61 59,60 72,68 72,57 59,55 68,61 69,61 34,61 46,59 34,59 46'),
-      B: P('81 33,74 36,52 44,55 58,54 72,62 72,39 40,26 36,25 43,70 46,70 58,69 46,68 58'),
-      props: ['kh1'], hl: [['P', 'Kn']], dur: 4 },
+      A: P('58 13,58 21,58 46,59 59,58 72,66 72,50 58,41 68,47 72,59 34,56 46,59 35,62 47'),
+      B: P('81 29,74 32,54 44,58 58,58 72,66 72,47 57,41 69,47 72,71 42,66 53,70 42,71 55'),
+      props: ['kh1f', 'tuer'], hl: [['P', 'Kn']], dur: 4 },
     { re: /^single leg rdl/i, m: ['hamstrings','gesaess'], t: 'bw', sides: 2,
-      how: 'Ohne Gewicht auf einem Bein stehen, Standknie leicht gebeugt, Hände an der Hüfte oder locker hängend. Aus der Hüfte nach vorn neigen, das freie Bein geht gestreckt nach hinten, bis der Oberkörper fast waagerecht ist. Unten das Becken über dem Standbein leicht nach innen drehen: Die Hüfte des freien Beins sinkt ein wenig Richtung Boden, bis du tief im Gesäß des Standbeins Spannung spürst. Über das Gesäß wieder aufrichten. Erst alle Wiederholungen auf einer Seite, dann wechseln.',
+      how: 'Schrittstellung ohne Gewicht: Das vordere Bein ist das Standbein, das Knie leicht gebeugt. Das hintere Bein steht gestreckt schräg nach hinten, der Fuß am Boden mit der Ferse gegen eine Wand (ohne Wand nur mit den Zehen am Boden). Es gibt bloß Halt, das Gewicht liegt fast ganz vorn. Hände an der Hüfte oder locker hängend. Aus der Hüfte nach vorn neigen und dabei den Oberkörper leicht zum Standbein drehen, bis du hinten im Oberschenkel des Standbeins Zug spürst, das hintere Bein bleibt an der Wand. Unten das Becken über dem Standbein leicht nach innen drehen: Die Hüfte des hinteren Beins sinkt ein wenig Richtung Boden, bis du tief im Gesäß des Standbeins Spannung spürst. Über das Gesäß wieder aufrichten. Erst alle Wiederholungen auf einer Seite, dann wechseln.',
       cue: 'Das Standknie bleibt stabil über dem Fuß und fällt nicht nach innen, nur das Becken dreht. Langsam, 3 Sekunden nach unten.',
-      A: P('60 13,60 21,60 46,61 59,60 72,68 72,57 59,55 68,61 69,61 34,61 46,59 34,59 46'),
-      B: P('81 33,74 36,52 44,55 58,54 72,62 72,39 40,26 36,25 43,70 46,70 58,69 46,68 58'),
-      hl: [['P', 'Kn']], dur: 4 },
+      A: P('58 13,58 21,58 46,59 59,58 72,66 72,50 58,41 68,47 72,59 34,59 46,57 34,57 46'),
+      B: P('81 29,74 32,54 44,58 58,58 72,66 72,47 57,41 69,47 72,71 42,71 54,70 42,69 54'),
+      props: ['tuer'], hl: [['P', 'Kn']], dur: 4 },
     { re: /^hip airplane/i, mh: 'Trainiert und dehnt', m: ['gesaess','adduktoren','hamstrings'], t: 'bw', sides: 2,
       how: 'Auf einem Bein stehen, Standknie leicht gebeugt, und aus der Hüfte nach vorn neigen, bis Oberkörper und freies Bein fast waagerecht sind (wie ein T). Dann langsam das Becken nach außen aufdrehen: Hüfte und Oberkörper drehen zur Seite des freien Beins, der Arm dieser Seite geht zur Decke. Danach zurück und das Becken nach innen drehen, so weit es geht. Einmal auf und zu ist eine Wiederholung. Zu Beginn darf eine Hand eine Stuhllehne halten.',
       cue: 'Die Drehung kommt aus dem Hüftgelenk des Standbeins, das Knie bleibt über dem Fuß. Ganz langsam, lieber kleiner und sauber.',
@@ -177,8 +177,8 @@
     { re: /^bulgarian|split squat/i, m: ['quad','gesaess'], t: 'w', sides: 2, inc: 2, start: 8, per: 'je Hand',
       how: 'Mit dem Rücken zu einer Bank, hinteren Fuß mit dem Spann darauf ablegen. Senkrecht nach unten sinken, bis der vordere Oberschenkel waagerecht ist, dann über die vordere Ferse hochdrücken.',
       cue: 'Etwa 70 % des Gewichts auf dem vorderen Bein.',
-      A: P('54 12,54 19,54 42,44 56,40 72,48 72,64 58,80 52,86 50,55 30,54 44,53 30,52 44'),
-      B: P('53 22,53 29,53 52,41 54,40 72,48 72,62 68,80 53,86 50,54 40,53 54,52 40,51 54'),
+      A: P('54 12,54 19,54 42,44 56,40 72,32 72,64 58,80 52,86 50,55 30,54 44,53 30,52 44'),
+      B: P('53 22,53 29,53 52,41 54,40 72,32 72,62 68,80 53,86 50,54 40,53 54,52 40,51 54'),
       props: ['bank', 'kh2'] },
     { re: /^hip thrust|glute bridge/i, m: ['gesaess','hamstrings'], t: 'w', inc: 2.5, start: 30,
       how: 'Oberer Rücken an einer Bank, Füße hüftbreit aufgestellt, Gewicht auf der Hüfte. Hüfte nach oben drücken, bis Oberkörper und Oberschenkel eine Linie bilden. Oben das Gesäß fest anspannen.',
@@ -418,6 +418,7 @@
     if (pr.includes('latstange')) s.push(`<path d="M${f(p.Wn[0])} ${f(p.Wn[1])} L58 2" stroke="var(--prop)" stroke-width="1.6"/>`);
     if (pr.includes('kabel')) s.push(`<path d="M${f(p.Wn[0])} ${f(p.Wn[1])} L94 41" stroke="var(--prop)" stroke-width="1.6"/>`);
     if (pr.includes('pressgriff')) s.push(`<path d="M${f(p.Wn[0] + 1)} ${f(p.Wn[1])} L50 6" stroke="var(--prop)" stroke-width="2.6"/>`);
+    if (pr.includes('kh1f')) s.push(khAt(p.Wf[0], p.Wf[1] + 3));
     if (pr.includes('band')) s.push(`<path d="M17 68 L${f(p.An[0])} ${f(p.An[1])}" stroke="var(--c)" stroke-width="1.6"/>`);
     if (pr.includes('gball')) s.push(`<circle cx="${f(p.An[0] + 3)}" cy="64" r="8" fill="var(--c)" fill-opacity=".85" stroke="none"/>`);
     if (pr.includes('scheibe')) s.push(`<rect x="${f(p.P[0] - 8)}" y="${f(p.P[1] - 9)}" width="16" height="6" rx="3" fill="var(--c)"/>`);
