@@ -860,8 +860,8 @@
     h += `<div class="ex-card"><button class="ex-head" data-ex="${p.id}|${act}" aria-expanded="true" aria-label="${esc(ex.name)} zuklappen"><span class="exh-tx"><b>${esc(ex.name)}</b><span>Ziel ${goal}${hist ? ' · ' + esc(histText(hist, lib, ex)) : ''}</span></span>${CHEV_D}</button>`;
     h += `<div class="ex-body${lib ? '' : ' solo'}"><div class="ex-l">`;
     if (lib) h += `<button class="fig zoomable" data-zoom="${esc(ex.name)}" aria-label="Skizze ${esc(ex.name)} vergrößern">${U.svg(lib, { id: 'live:' + encodeURIComponent(ex.name), label: 'Animation: ' + ex.name })}</button>${zoomMap(U.bodyMap(lib), ex.name)}<p class="howto">${esc(lib.how)}</p><p class="cue"><b>Achte darauf:</b> ${esc(lib.cue)}</p>`;
-    /* Eigene Notiz je Übung, z. B. Sitz- und Polstereinstellung am Gerät: bleibt für jedes weitere Training stehen */
-    h += `<label class="exnote" for="note-${esc(p.id)}-${act}"><span>Meine Einstellung</span><input type="text" id="note-${esc(p.id)}-${act}" data-note="${esc(ex.name)}" value="${esc(M.notes[ex.name] || '')}" placeholder="z. B. Sitz 4, Lehne 2" maxlength="120" autocomplete="off" enterkeyhint="done"></label>`;
+    /* Eigene Notiz je Übung (Feld „Notizen“), etwa Sitzeinstellung am Gerät: bleibt für jedes weitere Training stehen */
+    h += `<label class="exnote" for="note-${esc(p.id)}-${act}"><span>Notizen</span><input type="text" id="note-${esc(p.id)}-${act}" data-note="${esc(ex.name)}" value="${esc(M.notes[ex.name] || '')}" maxlength="120" autocomplete="off" enterkeyhint="done"></label>`;
     h += '</div><div class="ex-r">';
     if (!done && sg.why) h += `<div class="sugg">${k === 'w' && sg.kg != null ? `<b>Heute ${fmtKg(sg.kg)}${lib && lib.per ? ' ' + lib.per : ''}.</b> ` : ''}${esc(sg.why)}${sg.cap ? swapHTML(ex, lib) : ''}</div>`;
     if (!done && k === 'w' && firstOpen === 0) h += rampHTML(exs, act, lib, sets[0].kg);
