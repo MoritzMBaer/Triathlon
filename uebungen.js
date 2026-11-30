@@ -104,11 +104,11 @@
       B: P('84 36,77 39,55 44,57 58,56 72,64 72,42 38,30 32,31 39,76 48,76 59,75 31,77 20'),
       hl: [['P', 'Kn']], dur: 4.4 },
     { re: /^hamstring curl/i, m: ['hamstrings','gesaess'], t: 'bw',
-      how: 'Auf dem Rücken liegen, die Fersen auf einem Handtuch (oder in Socken) auf glattem Boden, Arme neben dem Körper. Hüfte anheben, bis Schulter, Hüfte und Knie eine Linie bilden. Die Hüfte oben lassen und die Fersen zum Gesäß ziehen, dann langsam wieder wegschieben, bis die Beine fast gestreckt sind. Zu schwer? Nur langsam wegschieben und mit abgelegter Hüfte zurückziehen. Mit Gymnastikball genauso, die Fersen liegen dann auf dem Ball.',
-      cue: 'Die Hüfte bleibt die ganze Zeit oben, auch beim Wegschieben. Wegschieben in 3 Sekunden.',
-      A: P('20 66,27 68,51 64,67 66,83 69,85 61,67 66,83 69,85 61,38 70,48 71,38 70,48 71'),
-      B: P('20 66,27 68,47 60,60 56,66 69,71 63,60 56,66 69,71 63,38 70,48 71,38 70,48 71'),
-      props: ['tuch'], hl: [['P', 'Kn']], dur: 4 },
+      how: 'Auf dem Rücken liegen, die Arme seitlich am Boden, die Fersen auf dem Gymnastikball, die Beine gestreckt. Hüfte anheben, bis Schulter, Hüfte und Fersen eine Linie bilden. Die Hüfte oben lassen und den Ball mit den Fersen zum Gesäß ziehen, bis die Fußsohlen fast auf dem Ball stehen, dann langsam wieder wegrollen, bis die Beine gestreckt sind. Zu schwer? Zwischen den Wiederholungen die Hüfte kurz ablegen. Leichter wird es auch, wenn die Arme weiter vom Körper weg liegen.',
+      cue: 'Die Hüfte bleibt die ganze Zeit oben, auch beim Wegrollen. Wegrollen in 3 Sekunden, der Ball rollt gerade und wackelt nicht zur Seite.',
+      A: P('20 66,27 68,50 61,64 58,78 57,80 50,64 58,78 57,80 50,38 70,48 71,38 70,48 71'),
+      B: P('20 66,27 68,48 54,60 46,68 56,72 50,60 46,68 56,72 50,38 70,48 71,38 70,48 71'),
+      props: ['gball'], hl: [['P', 'Kn']], dur: 4 },
     { re: /^hüftbeuger mit band|^hueftbeuger mit band/i, m: ['hueftbeuger','gesaess'], mh: 'Trainiert und dehnt', t: 'bw', sides: 2,
       how: 'Ein langes Band hinter dir knapp über dem Boden befestigen (Tisch- oder Bettbein, Türanker) und die Schlaufe um den vorderen Fuß legen. Ein Stück nach vorn gehen, bis das Band leicht spannt, aufrecht stehen. Das Knie gegen den Zug zügig bis etwa Hüfthöhe hochziehen, die Fußspitze zeigt nach oben, kurz halten und langsam zurück, bis das Bein etwas hinter dem Körper steht. Die Arme laufen gegengleich mit wie beim Laufen. Erst alle Wiederholungen mit einem Bein, dann wechseln. Ohne Band: im Stand das Knie hochziehen und 3 Sekunden oben halten.',
       cue: 'Aufrecht bleiben, nicht nach hinten lehnen. Das Standbein ist gestreckt, das Gesäß des Standbeins fest. Langsam zurück, damit vorn an der Hüfte ein Zug kommt.',
@@ -419,7 +419,7 @@
     if (pr.includes('kabel')) s.push(`<path d="M${f(p.Wn[0])} ${f(p.Wn[1])} L94 41" stroke="var(--prop)" stroke-width="1.6"/>`);
     if (pr.includes('pressgriff')) s.push(`<path d="M${f(p.Wn[0] + 1)} ${f(p.Wn[1])} L50 6" stroke="var(--prop)" stroke-width="2.6"/>`);
     if (pr.includes('band')) s.push(`<path d="M17 68 L${f(p.An[0])} ${f(p.An[1])}" stroke="var(--c)" stroke-width="1.6"/>`);
-    if (pr.includes('tuch')) s.push(`<rect x="${f(p.An[0] - 5)}" y="71" width="14" height="2" rx="1" fill="var(--c)"/>`);
+    if (pr.includes('gball')) s.push(`<circle cx="${f(p.An[0] + 3)}" cy="64" r="8" fill="var(--c)" fill-opacity=".85" stroke="none"/>`);
     if (pr.includes('scheibe')) s.push(`<rect x="${f(p.P[0] - 8)}" y="${f(p.P[1] - 9)}" width="16" height="6" rx="3" fill="var(--c)"/>`);
     return s.join('');
   }
