@@ -110,7 +110,7 @@
       B: P('20 66,27 68,48 54,60 46,68 56,72 50,60 46,68 56,72 50,38 70,48 71,38 70,48 71'),
       props: ['gball'], hl: [['P', 'Kn']], dur: 4 },
     { re: /^hüftbeuger mit band|^hueftbeuger mit band/i, m: ['hueftbeuger','gesaess'], mh: 'Trainiert und dehnt', t: 'bw', sides: 2,
-      how: 'Ein langes Band hinter dir knapp über dem Boden befestigen (Tisch- oder Bettbein, Türanker) und die Schlaufe um den vorderen Fuß legen. Ein Stück nach vorn gehen, bis das Band leicht spannt, aufrecht stehen. Das Knie gegen den Zug zügig bis etwa Hüfthöhe hochziehen, die Fußspitze zeigt nach oben, kurz halten und langsam zurück, bis das Bein etwas hinter dem Körper steht. Die Arme laufen gegengleich mit wie beim Laufen. Erst alle Wiederholungen mit einem Bein, dann wechseln. Ohne Band: im Stand das Knie hochziehen und 3 Sekunden oben halten.',
+      how: 'Ein langes Band hinter dir knapp über dem Boden befestigen (Tisch- oder Bettbein, Türanker) und die Schlaufe um den vorderen Fuß legen. Ein Stück nach vorn gehen, bis das Band leicht spannt, aufrecht stehen. Das Knie gegen den Zug zügig bis etwa Hüfthöhe hochziehen, die Fußspitze zeigt nach oben, kurz halten und langsam zurück, bis das Bein etwas hinter dem Körper steht. Die Arme laufen gegengleich mit wie beim Laufen. Erst alle Wiederholungen mit einem Bein, dann wechseln.',
       cue: 'Aufrecht bleiben, nicht nach hinten lehnen. Das Standbein ist gestreckt, das Gesäß des Standbeins fest. Langsam zurück, damit vorn an der Hüfte ein Zug kommt.',
       A: P('60 13,60 21,60 46,58 59,53 71,60 72,60 59,60 72,68 72,64 33,71 31,55 33,52 42'),
       B: P('60 13,60 21,60 46,72 46,72 59,78 61,60 59,60 72,68 72,56 33,53 42,64 33,70 30'),
