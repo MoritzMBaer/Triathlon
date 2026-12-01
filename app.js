@@ -651,6 +651,12 @@
   }
   /* Übungsliste auf der Karte vor dem Start: Figur, Name, Dosis; lange Listen ab der 6. Übung aufklappbar */
   function exList(rows) {
+    /* Kraft: Figur mit allen Muskeln, die heute trainiert werden (Kraft-Farbe). Die Übungen kommen nach dem Start */
+    if (rows.length && !rows[0].mob) {
+      const m = [...new Set(rows.map(r => r.lib).filter(Boolean).flatMap(l => l.m || []))];
+      const map = m.length ? U.bodyMap({ m, k: m, mh: rows.length + ' Übungen' }) : '';
+      if (map) return map.replace('class="musc"', 'class="musc big"').replace(/<div class="musc-tx">[\s\S]*?<\/div>/, '');
+    }
     if (rows.length && rows[0].mob) {
       /* Stabi: nur eine Figur mit allen Muskeln von heute – gekräftigte in der Kraft-Farbe, gedehnte im Stabi-Ton. Die Übungen kommen nach dem Start */
       const libs = rows.map(r => r.lib).filter(Boolean);
@@ -1358,13 +1364,13 @@
       const [a, b] = compact.progress;
       if (a > 0 && !p.done) h += `<div style="height:8px;background:var(--c-l);border-radius:99px;overflow:hidden"><div class="pfill" style="width:${b ? Math.round(a / b * 100) : 0}%;height:100%;background:var(--c);border-radius:99px"></div></div>`;
       h += exList(compact.rows);
-      if (p.note) h += `<span class="note">${esc(p.note)}</span>`;
+      if (p.note && S.k !== 'kraft') h += `<span class="note">${esc(p.note)}</span>`; /* Kraft: Gewichte und Wiederholungen stehen in den Sätzen */
       h += adv;
       h += compact.html + '</section>';
     } else if (prog) {
       const [a, b] = prog;
       h += `<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--c-mu)"><span>${S.k === 'kraft' ? 'Sätze' : 'Geschafft'}</span><span class="num" style="font-weight:700">${a} von ${b}</span></div><div style="height:8px;background:var(--c-l);border-radius:99px;overflow:hidden"><div class="pfill" style="width:${b ? Math.round(a / b * 100) : 0}%;height:100%;background:var(--c);border-radius:99px"></div></div></div>`;
-      if (p.note) h += `<span class="note">${esc(p.note)}</span>`;
+      if (p.note && S.k !== 'kraft') h += `<span class="note">${esc(p.note)}</span>`;
       h += adv;
       h += `</section><div class="ubody" style="${cv(S.k)}">${body}</div>`;
     } else {
