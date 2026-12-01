@@ -650,9 +650,11 @@
     return { html: h, progress: isKraft ? [setsOk, setsAll] : [doneN, rows.length], names: rows.map(r => r.name), rows };
   }
   /* Übungsliste auf der Karte vor dem Start: Figur, Name, Dosis; lange Listen ab der 6. Übung aufklappbar */
+  /* Kurzer Name für die Übersicht vor dem Start */
+  const shortEx = n => /^single leg rdl/i.test(n) ? 'Single Leg RDL' : n;
   function exList(rows) {
     /* Kraft: kleine Übersicht, eine Zeile je Übung mit Skizze und Name (Sätze und Gewicht erst nach dem Start). Bilder und Anleitung kommen nach dem Start */
-    if (rows.length && !rows[0].mob) return `<ol class="exmini" aria-label="${rows.length} Übungen">${rows.map(r => `<li${r.on ? ' class="on"' : ''}><span class="el-fig">${r.lib ? U.svg(r.lib, { t: 0.6 }) : ''}</span><span class="mx"><b>${esc(r.name)}</b></span>${r.on ? `<span class="el-ok" aria-label="erledigt">${CHECK}</span>` : ''}</li>`).join('')}</ol>`;
+    if (rows.length && !rows[0].mob) return `<ol class="exmini" aria-label="${rows.length} Übungen">${rows.map(r => `<li${r.on ? ' class="on"' : ''}><span class="el-fig">${r.lib ? U.svg(r.lib, { t: 0.6 }) : ''}</span><span class="mx"><b>${esc(shortEx(r.name))}</b></span>${r.on ? `<span class="el-ok" aria-label="erledigt">${CHECK}</span>` : ''}</li>`).join('')}</ol>`;
     if (rows.length && rows[0].mob) {
       /* Stabi: nur eine Figur mit allen Muskeln von heute – gekräftigte in der Kraft-Farbe, gedehnte im Stabi-Ton. Die Übungen kommen nach dem Start */
       const libs = rows.map(r => r.lib).filter(Boolean);
