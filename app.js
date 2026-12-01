@@ -848,8 +848,7 @@
     };
     const tail = () => {
       let t = '';
-      const note = p.workout.split('\n').map(s => s.trim()).filter(l => l && !/^\d+\./.test(l));
-      if (note.length) t += `<p class="note" style="padding:0 4px;margin:0">${esc(note.join(' '))}</p>`;
+      /* Zeilen wie „Pause 60–90 s zwischen den Sätzen“ zeigt die App nicht: die Pause läuft nach jedem abgehakten Satz als Timer */
       t += done
         ? `<button class="btn ghost" data-act="undo" data-id="${esc(p.id)}">Training bearbeiten</button>`
         : `<button class="btn" style="background:var(--c-d);color:var(--card)" data-act="kraft" data-id="${esc(p.id)}" ${state.busy[p.id] ? 'disabled' : ''}>${state.busy[p.id] ? 'Speichere …' : 'Training speichern'}</button>`;
