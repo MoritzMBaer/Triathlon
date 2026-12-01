@@ -14,7 +14,7 @@
 - Übungen vom Bikefit/Physio fest einplanen: Hip Airplanes, Single Leg RDL mit Innenrotation, Hamstring Curl mit Gymnastikball, Hüftbeuger mit Band (Stabi); Single Leg RDL mit Innenrotation und Kurzhantel, Bulgarian Split Squat (Kraft).
 - Schwimm-Material (Flossen, Pullbuoy, Paddles, Brett, Schnorchel) steht im Workout am Schritt als „… mit Flossen“ bzw. „mit Pullbuoy und Paddles“. Daraus baut die App unten in der Einheit die Zeile „Material“. Schnorchel nur, wenn eine Übung ihn wirklich braucht.
 - Rad: Ausfahren in Stufen mit sinkender Leistung, insgesamt 5 min: auf Zwift „- 2m 58%“, „- 2m 52%“, „- 1m 47%“, draußen 55-60 %, 50-55 %, 45-50 %.
-- Rad (Zwift): je Schritt ein einzelner Wert in % der FTP, weil Zwift keinen Bereich kennt („- 45m 68%“). Grundlage 68 %, lockere Rolle 65 %, Aufwärmen 55 %, Sweet Spot 89 %, Erholung dazwischen 60 %. Draußen („Rad“, Edge mit Powermeter) Bereiche, Grundlage 59-72 %.
+- Rad (Zwift): je Schritt ein einzelner Wert in % der FTP, weil Zwift keinen Bereich kennt („- 45m 68%“). Grundlage 70 % (seit 01.12.: bei 68 % lag der Puls nur am unteren Rand der Grundlage, kaum Anstieg), lockere Rolle 65 %, Aufwärmen 55 %, Sweet Spot 89 %, Erholung dazwischen 60 %. Draußen („Rad“, Edge mit Powermeter) Bereiche, Grundlage 59-72 %.
 - Titel im Blatt „Plan“: Kraft und Stabi ohne Varianten-Buchstaben („Kraft“, nicht „Kraft A“). Die App blendet solche Buchstaben ohnehin aus.
 
 - Vorher immer beide Kalender prüfen: den Dienstkalender und den privaten Hauptkalender. Ganztägige private Termine (Ausflüge, Lehrgänge, Reisen) sind keine Trainingstage, höchstens Stabi.
