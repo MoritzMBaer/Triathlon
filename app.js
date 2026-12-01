@@ -651,12 +651,8 @@
   }
   /* Übungsliste auf der Karte vor dem Start: Figur, Name, Dosis; lange Listen ab der 6. Übung aufklappbar */
   function exList(rows) {
-    /* Kraft: Figur mit allen Muskeln, die heute trainiert werden (Kraft-Farbe). Die Übungen kommen nach dem Start */
-    if (rows.length && !rows[0].mob) {
-      const m = [...new Set(rows.map(r => r.lib).filter(Boolean).flatMap(l => l.m || []))];
-      const map = m.length ? U.bodyMap({ m, k: m, mh: rows.length + ' Übungen' }) : '';
-      if (map) return map.replace('class="musc"', 'class="musc big"').replace(/<div class="musc-tx">[\s\S]*?<\/div>/, '');
-    }
+    /* Kraft: kleine Übersicht, eine Zeile je Übung mit Sätzen und Gewicht. Bilder und Anleitung kommen nach dem Start */
+    if (rows.length && !rows[0].mob) return `<ol class="exmini" aria-label="${rows.length} Übungen">${rows.map(r => `<li${r.on ? ' class="on"' : ''}><b>${esc(r.name)}</b><small>${esc(r.sub || '')}</small>${r.on ? `<span class="el-ok" aria-label="erledigt">${CHECK}</span>` : ''}</li>`).join('')}</ol>`;
     if (rows.length && rows[0].mob) {
       /* Stabi: nur eine Figur mit allen Muskeln von heute – gekräftigte in der Kraft-Farbe, gedehnte im Stabi-Ton. Die Übungen kommen nach dem Start */
       const libs = rows.map(r => r.lib).filter(Boolean);
