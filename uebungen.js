@@ -84,6 +84,12 @@
       cue: 'Vorderes Knie bleibt über dem Fuß, Oberkörper aufrecht.',
       A: P(STAND), B: P('56 18,56 25,56 48,70 56,70 72,78 72,44 70,32 69,27 72,57 37,56 50,55 37,54 50'),
       props: ['kh2'] },
+    { re: /bankdrücken/i, m: ['brust','schulter','trizeps'], t: 'w', inc: 2, start: 14, per: 'je Hand',
+      how: 'Rückenlage auf der Bank, Füße fest am Boden. Hanteln über der Brust, Arme fast gestreckt. Langsam seitlich neben die Brust absenken, Ellbogen etwas unter Bankhöhe, wieder hochdrücken.',
+      cue: 'Schulterblätter zusammen und nach unten, Ellbogen etwa 45° vom Körper. Erste Hantel auf dem Oberschenkel ablegen und mit ins Liegen nehmen.',
+      A: P('29 46,37 47,62 48,73 56,74 69,80 72,71 57,70 70,76 72,45 52,44 38,44 52,43 38'),
+      B: P('29 46,37 47,62 48,73 56,74 69,80 72,71 57,70 70,76 72,42 38,42 26,41 38,41 26'),
+      props: ['liege', 'kh2'], hl: [['En', 'Wn']], dur: 3.2 },
     /* ---------- Übungen vom Bikefit/Physio (Stabi und Kraft) ---------- */
     { re: /^single leg rdl.*(kurzhantel|hantel)/i, m: ['hamstrings','gesaess'], t: 'w', sides: 2, inc: 2, start: 10, per: 'in der Hand',
       how: 'Schrittstellung, vorn Standbein, Knie leicht gebeugt. Hinteres Bein gestreckt schräg hinten, Ferse an der Wand (sonst Zehen am Boden), nur Halt. Hantel auf Seite des hinteren Beins, andere Hand am Gesäß des Standbeins. Aus der Hüfte vorneigen, Oberkörper leicht zum Standbein drehen, Hantel bis Knie/Schienbein. Unten Becken nach innen drehen, Hüfte des hinteren Beins sinkt leicht, Spannung tief im Gesäß. Über das Gesäß aufrichten. Erst eine Seite komplett.',
