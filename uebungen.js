@@ -174,7 +174,7 @@
       cue: 'Hüfte hoch, nicht nach vorn kippen.',
       A: P('24 40,30 45,66 62,84 66,102 70,106 72,84 65,102 69,106 71,37 72,29 72,40 36,42 26'),
       B: P('24 38,30 43,66 54,84 60,102 68,106 72,84 59,102 67,106 71,37 72,29 72,40 34,42 24') },
-    { re: /^bulgarian|split squat/i, m: ['quad','gesaess'], t: 'w', sides: 2, inc: 2, start: 8, per: 'je Hand',
+    { re: /^bulgarian|split squat/i, m: ['quad','gesaess'], t: 'w', sides: 2, inc: 2, start: 10, per: 'je Hand',
       how: 'Rücken zur Bank, hinteren Fuß mit dem Spann darauf. Senkrecht absenken bis der vordere Oberschenkel waagerecht ist, über die vordere Ferse hochdrücken.',
       cue: 'Etwa 70 % des Gewichts auf dem vorderen Bein.',
       A: P('54 12,54 19,54 42,44 56,40 72,32 72,64 58,80 52,86 50,55 30,54 44,53 30,52 44'),
