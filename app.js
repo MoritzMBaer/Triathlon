@@ -21,7 +21,10 @@
   const de1 = x => (Math.round(x * 10) / 10).toLocaleString('de-DE');
   const fmtKg = k => k == null ? '–' : String(k).replace('.', ',') + ' kg';
   /* Gewicht mit Zusatz der Übung, z. B. „8 kg je Hand“ bei zwei Kurzhanteln */
-  const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.per : '');
+  /* Kurze Anzeigenamen (nur Anzeige, gespeichert wird weiter unter dem vollen Namen aus dem Plan) */
+const shortEx = n => /^single leg rdl/i.test(n) ? 'Single Leg RDL' : n;
+const exName = n => /^single leg rdl.*hantel/i.test(n) ? 'Single Leg RDL mit Gewicht' : n;
+const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.per : '');
   const fmtH = min => { min = Math.round(min || 0); const h = Math.floor(min / 60), m = min % 60; return h ? h + ':' + pad(m) + ' h' : m + ' min'; };
   const WDL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   const WDS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -651,7 +654,6 @@
   }
   /* Übungsliste auf der Karte vor dem Start: Figur, Name, Dosis; lange Listen ab der 6. Übung aufklappbar */
   /* Kurzer Name für die Übersicht vor dem Start */
-  const shortEx = n => /^single leg rdl/i.test(n) ? 'Single Leg RDL' : n;
   function exList(rows) {
     /* Kraft: kleine Übersicht, eine Zeile je Übung mit Skizze und Name (Sätze und Gewicht erst nach dem Start). Bilder und Anleitung kommen nach dem Start */
     if (rows.length && !rows[0].mob) return `<ol class="exmini" aria-label="${rows.length} Übungen">${rows.map(r => `<li${r.on ? ' class="on"' : ''}><span class="el-fig">${r.lib ? U.svg(r.lib, { t: 0.6 }) : ''}</span><span class="mx"><b>${esc(shortEx(r.name))}</b></span>${r.on ? `<span class="el-ok" aria-label="erledigt">${CHECK}</span>` : ''}</li>`).join('')}</ol>`;
@@ -842,7 +844,7 @@
       const allOk = s2.length && s2.every(x => x.ok);
       const sg2 = suggest(lb, e, t2, lastFor(M, e.name, p.id));
       const today2 = k2 === 'w' && sg2.kg != null ? ' · heute ' + fmtKgL(sg2.kg, lb) : k2 === 'time' && sg2.s ? ' · heute ' + sg2.s + ' s' : '';
-      return `<button class="exrow${allOk ? ' done' : ''}" data-ex="${p.id}|${i}"><span class="thumb">${lb ? U.svg(lb, { t: 0.75 }) : ''}</span><span class="tx"><b>${esc(e.name)}</b><small>${t2.sets} × ${t2.reps}${k2 === 'time' ? ' s' : ''}${twoSided(e, lb, t2, k2) || t2.side ? ' je Seite' : ''}${today2}</small>${lb ? `<span>${esc(lb.cue)}</span>` : ''}</span>${allOk ? `<span class="pill">✓ ${s2.length}</span>` : CHEV_R}</button>`;
+      return `<button class="exrow${allOk ? ' done' : ''}" data-ex="${p.id}|${i}"><span class="thumb">${lb ? U.svg(lb, { t: 0.75 }) : ''}</span><span class="tx"><b>${esc(exName(e.name))}</b><small>${t2.sets} × ${t2.reps}${k2 === 'time' ? ' s' : ''}${twoSided(e, lb, t2, k2) || t2.side ? ' je Seite' : ''}${today2}</small>${lb ? `<span>${esc(lb.cue)}</span>` : ''}</span>${allOk ? `<span class="pill">✓ ${s2.length}</span>` : CHEV_R}</button>`;
     };
     const tail = () => {
       let t = '';
@@ -869,7 +871,7 @@
     const firstOpen = sets.findIndex(s => !s.ok);
     let h = backBar(p, `Übung ${act + 1} von ${exs.length}`) + (done ? '' : warmupHTML(p, exs, d));
     if (act > 0) h += '<div class="exlist">' + exs.slice(0, act).map(exRow).join('') + '</div>';
-    h += `<div class="ex-card"><button class="ex-head" data-ex="${p.id}|${act}" aria-expanded="true" aria-label="${esc(ex.name)} zuklappen"><span class="exh-tx"><b>${esc(ex.name)}</b><span>Ziel ${goal}${hist ? ' · ' + esc(histText(hist, lib, ex)) : ''}</span></span>${CHEV_D}</button>`;
+    h += `<div class="ex-card"><button class="ex-head" data-ex="${p.id}|${act}" aria-expanded="true" aria-label="${esc(exName(ex.name))} zuklappen"><span class="exh-tx"><b>${esc(exName(ex.name))}</b><span>Ziel ${goal}${hist ? ' · ' + esc(histText(hist, lib, ex)) : ''}</span></span>${CHEV_D}</button>`;
     h += `<div class="ex-body${lib ? '' : ' solo'}"><div class="ex-l">`;
     if (lib) h += `<div class="ex-pics"><button class="fig zoomable" data-zoom="${esc(ex.name)}" aria-label="Skizze ${esc(ex.name)} vergrößern">${U.svg(lib, { id: 'live:' + encodeURIComponent(ex.name), label: 'Animation: ' + ex.name })}</button>${zoomMap(U.bodyMap(lib), ex.name)}</div>${howHTML(ex.name, lib)}`;
     h += '</div><div class="ex-r">';
