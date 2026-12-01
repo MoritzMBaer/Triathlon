@@ -1870,6 +1870,10 @@
           if (Math.abs(el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)) > 4) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
         }, 800);
       }
+      /* Die Übung darüber klappt zu, dadurch rutscht die angetippte Übung im Bild nach oben.
+         Erst ohne Animation dorthin zurück, wo sie angetippt wurde, dann sanft nach oben fahren: kein Springen hin und her */
+      const from = state.scrollFrom; state.scrollFrom = null;
+      if (el && from != null) { const d = el.getBoundingClientRect().top - from; if (root === app) window.scrollTo(0, window.scrollY + d); else root.scrollTop += d; }
       if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
     }
   }
@@ -2278,7 +2282,7 @@
       render(); return;
     }
     if ((el = q('[data-stop]'))) { setStarted(el.dataset.stop, false); state.timer = null; render(); return; }
-    if ((el = q('[data-ex]'))) { const [pid, i] = el.dataset.ex.split('|'); const wasOpen = el.classList.contains('ex-head'); state.active[pid] = wasOpen ? -1 : +i; if (wasOpen) { render(); return; } if (state.timer && state.timer.kr && state.timer.pid === pid && !state.timer.running) state.timer = null; state.scrollEx = pid; render(); return; }
+    if ((el = q('[data-ex]'))) { const [pid, i] = el.dataset.ex.split('|'); const wasOpen = el.classList.contains('ex-head'); state.active[pid] = wasOpen ? -1 : +i; if (wasOpen) { render(); return; } if (state.timer && state.timer.kr && state.timer.pid === pid && !state.timer.running) state.timer = null; state.scrollEx = pid; state.scrollFrom = el.getBoundingClientRect().top; render(); return; }
     if ((el = q('[data-br]'))) {
       const pid = el.dataset.br; state.brOpen[pid] = !state.brOpen[pid];
       render(); return;
@@ -2300,7 +2304,7 @@
       state.fuelAdd = false; toast(n + ' ist jetzt in deinen Produkten'); render(); return;
     }
     if ((el = q('[data-br-open]'))) { const [pid, i] = el.dataset.brOpen.split('|'); state.brAct[pid] = state.brAct[pid] === +i ? -1 : +i; render(); return; }
-    if ((el = q('[data-mob-open]'))) { const [pid, i] = el.dataset.mobOpen.split('|'); state.active[pid] = state.active[pid] === +i ? -1 : +i; if (state.active[pid] >= 0) state.scrollEx = pid; render(); return; }
+    if ((el = q('[data-mob-open]'))) { const [pid, i] = el.dataset.mobOpen.split('|'); state.active[pid] = state.active[pid] === +i ? -1 : +i; if (state.active[pid] >= 0) state.scrollEx = pid; state.scrollFrom = el.getBoundingClientRect().top; render(); return; }
     if ((el = q('[data-mob]'))) {
       const [pid, i] = el.dataset.mob.split('|'); const p = plan(pid); if (!p) return;
       const items = mobItems(p);
