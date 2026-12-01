@@ -870,7 +870,8 @@
     h += `<div class="ex-body${lib ? '' : ' solo'}"><div class="ex-l">`;
     if (lib) h += `<div class="ex-pics"><button class="fig zoomable" data-zoom="${esc(ex.name)}" aria-label="Skizze ${esc(ex.name)} vergrößern">${U.svg(lib, { id: 'live:' + encodeURIComponent(ex.name), label: 'Animation: ' + ex.name })}</button>${zoomMap(U.bodyMap(lib), ex.name)}</div>${howHTML(ex.name, lib)}`;
     h += '</div><div class="ex-r">';
-    if (!done && sg.why) h += `<div class="sugg">${k === 'w' && sg.kg != null ? `<b>Heute ${fmtKgL(sg.kg, lib)}.</b> ` : ''}${esc(sg.why)}${sg.cap ? swapHTML(ex, lib) : ''}</div>`;
+    /* Gewicht und Wiederholungen stehen schon in den Sätzen: der Hinweiskasten nur noch, wenn die Übung zu leicht wird (Knopf für die schwerere Variante) */
+    if (!done && sg.cap) h += `<div class="sugg">${esc(sg.why)}${swapHTML(ex, lib)}</div>`;
     if (!done && k === 'w' && firstOpen === 0) h += rampHTML(exs, act, lib, sets[0].kg);
     h += `<div class="sets" role="group" aria-label="Sätze ${esc(ex.name)}"><div class="set head${two ? ' two' : ''}"><span>SATZ</span><span>${k === 'time' ? 'SEKUNDEN' : 'WDH'}</span><span>${k === 'w' ? (lib && lib.per === 'je Hand' ? 'KG/HAND' : 'KG') : ''}</span><span>${two ? 'L · R' : ''}</span></div>`;
     sets.forEach((s, j) => {
