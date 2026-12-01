@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="tri-v212">
+<meta name="app-version" content="tri-v214">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Triathlon</title>
 <script>
@@ -428,6 +428,17 @@ button.dsd:active{background:var(--fill)}
 .fig{background:var(--c-t);border-radius:18px;padding:8px 14px 4px}
 .fig svg{width:100%;height:auto;display:block;max-height:200px;margin:0 auto}
 .howto{font-size:15px;line-height:1.45;margin:0}
+/* Info-Knopf „So geht’s“: Anleitung nur auf Wunsch */
+.howbtn{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;margin:-6px 0 -6px -6px;padding:0 10px 0 4px;border:0;background:none;border-radius:14px;font:inherit;font-size:15px;font-weight:600;color:var(--c-d);cursor:pointer}
+.howbtn:focus-visible{outline:2px solid var(--c-hl);outline-offset:2px}
+.howbox{display:flex;flex-direction:column;gap:8px}
+/* Handy: Figur und Muskelgrafik nebeneinander (wie bei Stabi) */
+.ex-pics{display:flex;gap:10px;align-items:stretch}
+.ex-pics .fig{flex:1.2;min-width:0;display:flex;align-items:center}
+.ex-pics .fig svg{max-height:140px}
+.ex-pics .musc{flex:1;min-width:0;flex-direction:column;justify-content:center;gap:4px;padding:8px 6px;text-align:center}
+.ex-pics .musc svg{width:100%;max-width:170px;max-height:150px}
+.ex-pics .musc-tx{display:none}
 .mob-l{display:flex;flex-direction:column;gap:10px;min-width:0}
 .musc{display:flex;align-items:center;gap:14px;background:var(--c-t);border-radius:18px;padding:10px 16px 8px 10px}
 .musc svg{width:118px;height:auto;flex:none;display:block}
@@ -446,25 +457,37 @@ button.dsd:active{background:var(--fill)}
 .sugg .swap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-weight:600}
 .sugg .swap svg{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
 .sugg .linkbtn{background:none;border:0;padding:4px 0;font:inherit;font-weight:500;color:var(--muted);text-decoration:underline;cursor:pointer}
-.sets{display:flex;flex-direction:column;gap:6px}
-.set{display:grid;grid-template-columns:30px minmax(0,1fr) 78px 44px;gap:8px;align-items:center;border-radius:14px;padding:6px}
+.sets{display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+.set{display:grid;grid-template-columns:26px minmax(min-content,1fr) 64px 44px;gap:6px;align-items:center;border-radius:14px;padding:6px}
 .set.head{padding:0 6px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em}
 .set.head span:nth-child(3){text-align:center}
 .set.cur{box-shadow:inset 0 0 0 1.5px var(--c)}
 .set.ok{background:var(--c-t)}
 .set .n{font-family:var(--round);font-weight:700;font-size:17px;text-align:center}
-.stp{display:flex;align-items:center;gap:6px}
-.stp button{width:38px;height:38px;border-radius:10px;border:0;background:var(--fill-2);font-size:20px;line-height:1}
-.stp b{font-family:var(--round);font-size:20px;min-width:30px;text-align:center}
+.stp{display:flex;align-items:center;gap:4px}
+.stp button{width:34px;height:38px;flex:none;border-radius:10px;border:0;background:var(--fill-2);font-size:20px;line-height:1}
+.stp b{font-family:var(--round);font-size:20px;min-width:26px;text-align:center}
 .set input{width:100%;height:40px;border-radius:10px;border:0;background:var(--fill-2);color:var(--fg);text-align:center;font-family:var(--round);font-weight:700;font-size:17px;padding:0 4px}
 .set .dash{text-align:center;color:var(--faint)}
 .tick{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--chev);background:var(--card);color:var(--chev);display:grid;place-items:center}
 .tick svg{width:20px;height:20px}
 .set.ok .tick,.tick.on{background:var(--c-d);border-color:var(--c-d);color:var(--card)}
-.set.two{grid-template-columns:30px minmax(0,1fr) 70px 90px}
+.set.two{grid-template-columns:26px minmax(min-content,1fr) 54px 78px}
+.set.two .ticks{gap:4px}
+.set.two .ticks .tick{width:37px}
 .set.head.two span:nth-child(4){text-align:center}
 .ticks{display:flex;gap:6px}
 .ticks .tick{width:42px}
+/* Schmale Zeile (kleines Handy, Wochenansicht): alles etwas enger, damit sich Gewichtsfeld und Knöpfe nicht überlappen */
+@container (max-width:300px){
+  .set{gap:4px;grid-template-columns:22px minmax(min-content,1fr) 58px 44px}
+  .set.two{grid-template-columns:22px minmax(min-content,1fr) 50px 68px}
+  .set.head{font-size:11px;letter-spacing:0}
+  .stp{gap:3px}
+  .stp button{width:30px}
+  .stp b{min-width:20px}
+  .set.two .ticks .tick{width:32px}
+}
 .tick i{font-style:normal;font-family:var(--round);font-weight:700;font-size:15px}
 .rirq{display:flex;flex-direction:column;gap:6px;padding:2px 6px 6px 44px}
 .rirq span{font-size:13px;color:var(--muted)}
@@ -982,6 +1005,10 @@ kbd{font-family:var(--round);font-size:12px;font-weight:700;line-height:1;min-wi
 @container (min-width:600px){
   .ex-body:not(.solo){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
   .ex-body .fig svg{max-height:240px}
+  .ex-pics{flex-direction:column}
+  .ex-pics .fig{flex:none;display:block}
+  .ex-pics .musc{flex:none;padding:10px 12px}
+  .ex-pics .musc svg{max-width:230px;max-height:220px}
 }
 @container (min-width:520px){
   .mob-detail:not(.solo){display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:16px;align-items:start;padding-top:4px}

@@ -68,7 +68,7 @@
     data: ls.get('tri:data', null),
     loading: false, err: null, busy: {}, msgs: {},
     weekOff: 0, sheetId: null, active: {}, drafts: {}, open: {}, slide: 0, started: {},
-    drillOpen: {}, warmOpen: {}, brOpen: {}, brAct: {}, regenTab: 'rolle', xSec: 'regen', fuelMin: 0, fuelSp: null, zSp: 'bike', rirEdit: null, rest: null, timer: null, timerSeen: {}, checkDraft: null, checkEdit: false, checkBusy: false, checkMsg: ''
+    drillOpen: {}, howOpen: {}, warmOpen: {}, brOpen: {}, brAct: {}, regenTab: 'rolle', xSec: 'regen', fuelMin: 0, fuelSp: null, zSp: 'bike', rirEdit: null, rest: null, timer: null, timerSeen: {}, checkDraft: null, checkEdit: false, checkBusy: false, checkMsg: ''
   };
 
   /* ---------- Schnittstelle ---------- */
@@ -821,6 +821,13 @@
     return `Letztes Mal (${fmtShort(parseISO(h.date))}): ${vals}${k === 'w' && kgs.length ? ' mit ' + fmtKgL(Math.max(...kgs), lib) : ''}`;
   }
 
+  /* Anleitung und Technikpunkt hinter einem Info-Knopf (wie beim Schwimmen), damit Sätze und Gewicht gleich im Blick sind.
+     Offen bleibt sie je Übung, bis man sie wieder zuklappt */
+  function howHTML(name, lib) {
+    const open = !!state.howOpen[name];
+    return `<button class="howbtn${open ? ' on' : ''}" data-how="${esc(name)}" aria-expanded="${open}"><span class="info${open ? ' on' : ''}" aria-hidden="true">${INFO_I}</span>So geht’s</button>`
+      + (open ? `<div class="howbox"><p class="howto">${esc(lib.how)}</p><p class="cue"><b>Achte darauf:</b> ${esc(lib.cue)}</p></div>` : '');
+  }
   function strengthBody(M, p) {
     const exs = exercises(p), d = draft(M, p);
     const total = d.ex.reduce((a, s) => a + s.length, 0), ok = d.ex.reduce((a, s) => a + s.filter(x => x.ok).length, 0);
@@ -861,9 +868,7 @@
     if (act > 0) h += '<div class="exlist">' + exs.slice(0, act).map(exRow).join('') + '</div>';
     h += `<div class="ex-card"><button class="ex-head" data-ex="${p.id}|${act}" aria-expanded="true" aria-label="${esc(ex.name)} zuklappen"><span class="exh-tx"><b>${esc(ex.name)}</b><span>Ziel ${goal}${hist ? ' · ' + esc(histText(hist, lib, ex)) : ''}</span></span>${CHEV_D}</button>`;
     h += `<div class="ex-body${lib ? '' : ' solo'}"><div class="ex-l">`;
-    if (lib) h += `<button class="fig zoomable" data-zoom="${esc(ex.name)}" aria-label="Skizze ${esc(ex.name)} vergrößern">${U.svg(lib, { id: 'live:' + encodeURIComponent(ex.name), label: 'Animation: ' + ex.name })}</button>${zoomMap(U.bodyMap(lib), ex.name)}<p class="howto">${esc(lib.how)}</p><p class="cue"><b>Achte darauf:</b> ${esc(lib.cue)}</p>`;
-    /* Eigene Notiz je Übung (Feld „Notizen“), etwa Sitzeinstellung am Gerät: bleibt für jedes weitere Training stehen */
-    h += `<label class="exnote" for="note-${esc(p.id)}-${act}"><span>Notizen</span><input type="text" id="note-${esc(p.id)}-${act}" data-note="${esc(ex.name)}" value="${esc(M.notes[ex.name] || '')}" maxlength="120" autocomplete="off" enterkeyhint="done"></label>`;
+    if (lib) h += `<div class="ex-pics"><button class="fig zoomable" data-zoom="${esc(ex.name)}" aria-label="Skizze ${esc(ex.name)} vergrößern">${U.svg(lib, { id: 'live:' + encodeURIComponent(ex.name), label: 'Animation: ' + ex.name })}</button>${zoomMap(U.bodyMap(lib), ex.name)}</div>${howHTML(ex.name, lib)}`;
     h += '</div><div class="ex-r">';
     if (!done && sg.why) h += `<div class="sugg">${k === 'w' && sg.kg != null ? `<b>Heute ${fmtKgL(sg.kg, lib)}.</b> ` : ''}${esc(sg.why)}${sg.cap ? swapHTML(ex, lib) : ''}</div>`;
     if (!done && k === 'w' && firstOpen === 0) h += rampHTML(exs, act, lib, sets[0].kg);
@@ -884,6 +889,8 @@
     });
     h += '</div>';
     if (!done) h += `<div class="set-acts"><button class="link" data-addset="${p.id}|${act}">+ Satz hinzufügen</button>${sets.length > 1 ? `<button class="link" data-delset="${p.id}|${act}">Letzten Satz entfernen</button>` : ''}</div>`;
+    /* Eigene Notiz je Übung (Feld „Notizen“), etwa Sitzeinstellung am Gerät: bleibt für jedes weitere Training stehen */
+    h += `<label class="exnote" for="note-${esc(p.id)}-${act}"><span>Notizen</span><input type="text" id="note-${esc(p.id)}-${act}" data-note="${esc(ex.name)}" value="${esc(M.notes[ex.name] || '')}" maxlength="120" autocomplete="off" enterkeyhint="done"></label>`;
     h += '</div></div>';
     /* Halteübungen (z. B. Unterarmstütz): Timer für den aktuellen Satz, schwebt unten, während man liest */
     if (k === 'time' && !done && firstOpen >= 0) { const cn = circuitNext(p, d, act); h += kraftTimerHTML(p, act, firstOpen, sets[firstOpen].s || tg.reps, tg.side, sets.length, cn != null ? exs[cn].name : null); }
@@ -934,7 +941,7 @@
         h += `<div class="mob-detail${it.lib ? '' : ' solo'}">`;
         if (it.lib) h += `<div class="mob-l"><button class="fig zoomable" data-zoom="${esc(it.name)}" aria-label="Skizze ${esc(it.name)} vergrößern">${U.svg(it.lib, { id: 'live:' + encodeURIComponent(it.name), label: 'Animation: ' + it.name })}</button>${zoomMap(U.bodyMap(it.lib), it.name)}</div>`;
         h += '<div class="mob-r">';
-        if (it.lib) h += `<p class="howto">${esc(it.lib.how)}</p><p class="cue"><b>Achte darauf:</b> ${esc(it.lib.cue)}</p>`;
+        if (it.lib) h += howHTML(it.name, it.lib);
         h += mobStepsHTML(p, i, it, review);
         h += '</div>';
         /* Timer als eigener Block: bleibt beim Scrollen unten sichtbar, während man die Übung liest */
@@ -1870,6 +1877,10 @@
           if (Math.abs(el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)) > 4) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
         }, 800);
       }
+      /* Die Übung darüber klappt zu, dadurch rutscht die angetippte Übung im Bild nach oben.
+         Erst ohne Animation dorthin zurück, wo sie angetippt wurde, dann sanft nach oben fahren: kein Springen hin und her */
+      const from = state.scrollFrom; state.scrollFrom = null;
+      if (el && from != null) { const d = el.getBoundingClientRect().top - from; if (root === app) window.scrollTo(0, window.scrollY + d); else root.scrollTop += d; }
       if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
     }
   }
@@ -2205,6 +2216,7 @@
     if (q('a.skip')) { e.preventDefault(); const m = $('#app'); m.focus({ preventScroll: true }); const f = m.querySelector('button,[href],input,[tabindex="0"]'); if (f) f.focus(); return; }
     if (q('[data-netinfo]')) { toast(netInfo()); return; }
     if (q('[data-reload]')) { load(true); return; }
+    if ((el = q('[data-how]'))) { e.stopPropagation(); const k = el.dataset.how; state.howOpen[k] = !state.howOpen[k]; render(); return; }
     if ((el = q('[data-drill]'))) {
       e.stopPropagation(); const k = el.dataset.drill, opening = !state.drillOpen[k];
       /* Immer nur eine Erklärung offen: beim Aufklappen alle anderen schließen */
@@ -2278,7 +2290,7 @@
       render(); return;
     }
     if ((el = q('[data-stop]'))) { setStarted(el.dataset.stop, false); state.timer = null; render(); return; }
-    if ((el = q('[data-ex]'))) { const [pid, i] = el.dataset.ex.split('|'); const wasOpen = el.classList.contains('ex-head'); state.active[pid] = wasOpen ? -1 : +i; if (wasOpen) { render(); return; } if (state.timer && state.timer.kr && state.timer.pid === pid && !state.timer.running) state.timer = null; state.scrollEx = pid; render(); return; }
+    if ((el = q('[data-ex]'))) { const [pid, i] = el.dataset.ex.split('|'); const wasOpen = el.classList.contains('ex-head'); state.active[pid] = wasOpen ? -1 : +i; if (wasOpen) { render(); return; } if (state.timer && state.timer.kr && state.timer.pid === pid && !state.timer.running) state.timer = null; state.scrollEx = pid; state.scrollFrom = el.getBoundingClientRect().top; render(); return; }
     if ((el = q('[data-br]'))) {
       const pid = el.dataset.br; state.brOpen[pid] = !state.brOpen[pid];
       render(); return;
@@ -2300,7 +2312,7 @@
       state.fuelAdd = false; toast(n + ' ist jetzt in deinen Produkten'); render(); return;
     }
     if ((el = q('[data-br-open]'))) { const [pid, i] = el.dataset.brOpen.split('|'); state.brAct[pid] = state.brAct[pid] === +i ? -1 : +i; render(); return; }
-    if ((el = q('[data-mob-open]'))) { const [pid, i] = el.dataset.mobOpen.split('|'); state.active[pid] = state.active[pid] === +i ? -1 : +i; if (state.active[pid] >= 0) state.scrollEx = pid; render(); return; }
+    if ((el = q('[data-mob-open]'))) { const [pid, i] = el.dataset.mobOpen.split('|'); state.active[pid] = state.active[pid] === +i ? -1 : +i; if (state.active[pid] >= 0) state.scrollEx = pid; state.scrollFrom = el.getBoundingClientRect().top; render(); return; }
     if ((el = q('[data-mob]'))) {
       const [pid, i] = el.dataset.mob.split('|'); const p = plan(pid); if (!p) return;
       const items = mobItems(p);
