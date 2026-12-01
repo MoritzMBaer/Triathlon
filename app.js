@@ -20,6 +20,8 @@
   const sdev = xs => { const m = mean(xs); return Math.sqrt(mean(xs.map(x => (x - m) ** 2))); };
   const de1 = x => (Math.round(x * 10) / 10).toLocaleString('de-DE');
   const fmtKg = k => k == null ? '–' : String(k).replace('.', ',') + ' kg';
+  /* Gewicht mit Zusatz der Übung, z. B. „8 kg je Hand“ bei zwei Kurzhanteln */
+  const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.per : '');
   const fmtH = min => { min = Math.round(min || 0); const h = Math.floor(min / 60), m = min % 60; return h ? h + ':' + pad(m) + ' h' : m + ' min'; };
   const WDL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   const WDS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -630,8 +632,8 @@
         if (allOk) doneN++;
         setsOk += okS.length; setsAll += s2.length;
         let sub = `${t2.sets} × ${t2.reps}${k2 === 'time' ? ' s' : ''}${twoSided(e, lb, t2, k2) || t2.side ? ' je Seite' : ''}`;
-        if (p.done && okS.length) { const kgs = okS.map(x => x.kg).filter(x => x != null); sub = `${okS.length} Sätze${k2 === 'w' && kgs.length ? ' · ' + fmtKg(Math.max(...kgs)) : ''}`; }
-        else if (!p.done) { const sg = suggest(lb, e, t2, lastFor(M, e.name, p.id)); if (k2 === 'w' && sg.kg != null) sub += ' · ' + fmtKg(sg.kg); }
+        if (p.done && okS.length) { const kgs = okS.map(x => x.kg).filter(x => x != null); sub = `${okS.length} Sätze${k2 === 'w' && kgs.length ? ' · ' + fmtKgL(Math.max(...kgs), lb) : ''}`; }
+        else if (!p.done) { const sg = suggest(lb, e, t2, lastFor(M, e.name, p.id)); if (k2 === 'w' && sg.kg != null) sub += ' · ' + fmtKgL(sg.kg, lb); }
         return { name: e.name, sub, on: !!allOk || !!p.done, part: !allOk && okS.length > 0, lib: lb };
       });
       label = 'Training starten';
@@ -816,7 +818,7 @@
     const k = kind(lib, ex);
     const vals = h.sets.map(s => k === 'time' ? (s.secs || 0) + ' s' : (s.reps || 0)).join(' · ');
     const kgs = h.sets.map(s => s.kg).filter(x => x != null);
-    return `Letztes Mal (${fmtShort(parseISO(h.date))}): ${vals}${k === 'w' && kgs.length ? ' mit ' + fmtKg(Math.max(...kgs)) : ''}`;
+    return `Letztes Mal (${fmtShort(parseISO(h.date))}): ${vals}${k === 'w' && kgs.length ? ' mit ' + fmtKgL(Math.max(...kgs), lib) : ''}`;
   }
 
   function strengthBody(M, p) {
@@ -828,7 +830,7 @@
       const lb = U.lib(e.name), t2 = target(p, e, lb), k2 = kind(lb, e), s2 = d.ex[i] || [];
       const allOk = s2.length && s2.every(x => x.ok);
       const sg2 = suggest(lb, e, t2, lastFor(M, e.name, p.id));
-      const today2 = k2 === 'w' && sg2.kg != null ? ' · heute ' + fmtKg(sg2.kg) : k2 === 'time' && sg2.s ? ' · heute ' + sg2.s + ' s' : '';
+      const today2 = k2 === 'w' && sg2.kg != null ? ' · heute ' + fmtKgL(sg2.kg, lb) : k2 === 'time' && sg2.s ? ' · heute ' + sg2.s + ' s' : '';
       return `<button class="exrow${allOk ? ' done' : ''}" data-ex="${p.id}|${i}"><span class="thumb">${lb ? U.svg(lb, { t: 0.75 }) : ''}</span><span class="tx"><b>${esc(e.name)}</b><small>${t2.sets} × ${t2.reps}${k2 === 'time' ? ' s' : ''}${twoSided(e, lb, t2, k2) || t2.side ? ' je Seite' : ''}${today2}</small>${lb ? `<span>${esc(lb.cue)}</span>` : ''}</span>${allOk ? `<span class="pill">✓ ${s2.length}</span>` : CHEV_R}</button>`;
     };
     const tail = () => {
@@ -863,9 +865,9 @@
     /* Eigene Notiz je Übung (Feld „Notizen“), etwa Sitzeinstellung am Gerät: bleibt für jedes weitere Training stehen */
     h += `<label class="exnote" for="note-${esc(p.id)}-${act}"><span>Notizen</span><input type="text" id="note-${esc(p.id)}-${act}" data-note="${esc(ex.name)}" value="${esc(M.notes[ex.name] || '')}" maxlength="120" autocomplete="off" enterkeyhint="done"></label>`;
     h += '</div><div class="ex-r">';
-    if (!done && sg.why) h += `<div class="sugg">${k === 'w' && sg.kg != null ? `<b>Heute ${fmtKg(sg.kg)}${lib && lib.per ? ' ' + lib.per : ''}.</b> ` : ''}${esc(sg.why)}${sg.cap ? swapHTML(ex, lib) : ''}</div>`;
+    if (!done && sg.why) h += `<div class="sugg">${k === 'w' && sg.kg != null ? `<b>Heute ${fmtKgL(sg.kg, lib)}.</b> ` : ''}${esc(sg.why)}${sg.cap ? swapHTML(ex, lib) : ''}</div>`;
     if (!done && k === 'w' && firstOpen === 0) h += rampHTML(exs, act, lib, sets[0].kg);
-    h += `<div class="sets" role="group" aria-label="Sätze ${esc(ex.name)}"><div class="set head${two ? ' two' : ''}"><span>SATZ</span><span>${k === 'time' ? 'SEKUNDEN' : 'WDH'}</span><span>${k === 'w' ? 'KG' : ''}</span><span>${two ? 'L · R' : ''}</span></div>`;
+    h += `<div class="sets" role="group" aria-label="Sätze ${esc(ex.name)}"><div class="set head${two ? ' two' : ''}"><span>SATZ</span><span>${k === 'time' ? 'SEKUNDEN' : 'WDH'}</span><span>${k === 'w' ? (lib && lib.per === 'je Hand' ? 'KG/HAND' : 'KG') : ''}</span><span>${two ? 'L · R' : ''}</span></div>`;
     sets.forEach((s, j) => {
       const f = k === 'time' ? 's' : 'r', v = (k === 'time' ? s.s : s.r) || 0, step = k === 'time' ? 5 : 1, key = `${p.id}|${act}|${j}`;
       h += `<div class="set${two ? ' two' : ''}${s.ok ? ' ok' : ''}${j === firstOpen && !done ? ' cur' : ''}"><span class="n">${j + 1}</span>
