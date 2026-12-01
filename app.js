@@ -2288,6 +2288,8 @@
       const [pid, i] = el.dataset.start.split('|'); const p = plan(pid); if (!p) return;
       setStarted(pid, true);
       if (+i >= 0) state.active[pid] = +i; else delete state.active[pid];
+      /* Kraft: erst aufwärmen, deshalb beim Start alle Übungen zu, solange das Aufwärmen nicht abgehakt ist */
+      if (+i < 0 && sp(p.sport).k === 'kraft' && !ls.get('tri:warm:' + pid, false)) state.active[pid] = -1;
       state.scrollEx = pid; state.scrollCheck = true; /* Kraft und Stabi: direkt zur ersten offenen Übung */
       render(); return;
     }
