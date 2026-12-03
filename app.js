@@ -726,6 +726,8 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
   const e1 = (reps, res) => 1 + (reps + res) / 30; /* Epley: Last in Abhängigkeit von Wdh. + Reserve */
   const fmtR = x => String(Math.round(x * 10) / 10).replace('.', ',');
   const stepKg = (x, inc) => { inc = inc || 2; return Math.max(inc, Math.round(x / inc) * inc); };
+  /* Auf die Stufen der Übung runden (Geräte meist 5 kg, Kurzhanteln 2 kg); ohne Angabe auf 0,5 kg */
+  const snapKg = (x, lib) => lib && lib.inc ? stepKg(x, lib.inc) : roundKg(x);
   /* Startgewicht ohne Verlauf: Referenz = 10 Wdh. mit 3 in Reserve, auf Ziel-Wdh. und eingestellte Reserve umgerechnet */
   const startKg = (lib, reps) => lib && lib.start ? stepKg(lib.start * e1(10, 3) / e1(reps, rir()), lib.inc) : null;
   function suggest(lib, ex, tg, hist) {
@@ -759,7 +761,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
     const lt = (hist.target.match(/×(\d+)/) || [])[1];
     if (lt && +lt !== tg.reps) {
       const avg = mean(hist.sets.map(s => s.reps || 0));
-      return { r: tg.reps, kg: roundKg(lastKg * e1(avg, rir()) / e1(tg.reps, rir())), why: `Umgerechnet von ${hist.target} mit ${fmtKg(lastKg)} auf ${tg.reps} Wiederholungen mit ${rir()} in Reserve.` };
+      return { r: tg.reps, kg: snapKg(lastKg * e1(avg, rir()) / e1(tg.reps, rir()), lib), why: `Umgerechnet von ${hist.target} mit ${fmtKg(lastKg)} auf ${tg.reps} Wiederholungen mit ${rir()} in Reserve.` };
     }
     const need = +(hist.target.match(/^(\d+)/) || [])[1] || 1;
     /* Reserve gemeldet: daraus die Leistung schätzen und das Gewicht anpassen */
@@ -768,11 +770,11 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
       const ar = mean(rs.map(s => s.rir)), allReps = hist.sets.length >= need && hist.sets.every(s => (s.reps || 0) >= tg.reps);
       const est = Math.min(...rs.map(s => s.kg * e1(s.reps, s.rir))), fit = stepKg(est / e1(tg.reps, rir()), lib.inc);
       if (allReps && ar >= 4) { const lo = lastKg + lib.inc, hi = Math.max(lo, stepKg(lastKg * 1.15, lib.inc)), kg = Math.min(hi, Math.max(lo, fit)); /* höchstens ca. 15 % Sprung */ return { r: tg.reps, kg, why: `Letztes Mal noch ${fmtR(ar)} Wdh. in Reserve, das war zu leicht: ${fmtKg(kg)}.` }; }
-      if (allReps && ar >= 2) return { r: tg.reps, kg: roundKg(lastKg + lib.inc), why: `Letztes Mal alle Sätze mit ${fmtR(ar)} in Reserve, also ${String(lib.inc).replace('.', ',')} kg mehr.` };
+      if (allReps && ar >= 2) return { r: tg.reps, kg: snapKg(lastKg + lib.inc, lib), why: `Letztes Mal alle Sätze mit ${fmtR(ar)} in Reserve, also ${String(lib.inc).replace('.', ',')} kg mehr.` };
       if (ar < 1 || hist.sets.some(s => (s.reps || 0) < tg.reps - 2)) { const kg = Math.min(lastKg, Math.max(lib.inc, fit)); return { r: tg.reps, kg, why: kg < lastKg ? `Letztes Mal am Limit: etwas leichter, damit wieder ${rir()} Wdh. Reserve bleiben.` : 'Letztes Mal am Limit: Gewicht halten.' }; }
       return { r: tg.reps, kg: lastKg, why: `Letztes Mal ${fmtR(ar)} in Reserve: Gewicht halten, bis 2–3 Wdh. Reserve bleiben.` };
     }
-    if (hist.sets.length >= need && hist.sets.every(s => (s.reps || 0) >= tg.reps)) return { r: tg.reps, kg: roundKg(lastKg + lib.inc), why: `Letztes Mal alle Sätze geschafft, also ${String(lib.inc).replace('.', ',')} kg mehr.` };
+    if (hist.sets.length >= need && hist.sets.every(s => (s.reps || 0) >= tg.reps)) return { r: tg.reps, kg: snapKg(lastKg + lib.inc, lib), why: `Letztes Mal alle Sätze geschafft, also ${String(lib.inc).replace('.', ',')} kg mehr.` };
     return { r: tg.reps, kg: lastKg, why: hist.sets.some(s => (s.reps || 0) < tg.reps - 2) ? 'Letztes Mal deutlich unter dem Ziel: Gewicht halten und sauber ausführen.' : 'Gewicht halten, bis alle Sätze sitzen.' };
   }
   /* Knopf unter dem Obergrenzen-Hinweis: ab dem nächsten Training die schwerere Variante */
