@@ -1257,7 +1257,13 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
   }
   const CIRCUIT_REST = 30000;
   /* Satz abgehakt: Pause starten und ggf. zur nächsten Übung (im Wechsel oder wenn alle Sätze fertig) */
+  /* Alle Sätze abgehakt (und bei Wiederholungs-Übungen die Reserve eingetragen): Training ist fertig */
+  const allSets = d => d.ex.length > 0 && d.ex.every(st => st.every(x => x.ok));
+  function kraftFertig(p, d) {
+    return allSets(d) && exercises(p).every((ex, i) => kind(U.lib(ex.name), ex) === 'time' || (d.ex[i] || []).every(x => x.rir != null));
+  }
   function afterSet(p, d, i, heavy) {
+    if (allSets(d)) { state.rest = null; return; } /* nach der letzten Übung keine Pause mehr */
     const cn = circuitNext(p, d, i);
     if (cn != null) { state.rest = { end: Date.now() + CIRCUIT_REST }; state.active[p.id] = cn; state.scrollEx = p.id; return; }
     state.rest = { end: Date.now() + (heavy ? 180000 : 90000) }; /* Maximalkraft: 3 min (Grgic et al. 2017) */
@@ -2302,6 +2308,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
         /* schwere Sätze (4×6) brauchen längere Pausen als die 90 s der Technikphase */
         afterSet(p, d, +i, target(p, ex, U.lib(ex.name)).heavy);
         beepInit();
+        if (kraftFertig(p, d)) { saveKraft(M, p); return; }
       }
       render(); return;
     }
@@ -2375,6 +2382,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
       const [pid, i, j, n] = el.dataset.rirset.split('|'); const p = plan(pid); if (!p) return;
       const d = draft(M, p), s = d.ex[+i][+j], first = s.rir == null; s.rir = +n; putDraft(pid, d); state.rirEdit = null;
       if (first && d.ex[+i].every(x => x.ok)) { const nx = d.ex.findIndex(x => x.some(y => !y.ok)); if (nx >= 0) { state.active[pid] = nx; state.scrollEx = pid; } }
+      if (first && !p.done && !state.busy[pid] && kraftFertig(p, d)) { saveKraft(M, p); return; } /* letzte Reserve eingetragen: Training automatisch beenden */
       render(); return;
     }
     if ((el = q('[data-riredit]'))) { state.rirEdit = el.dataset.riredit; render(); return; }
