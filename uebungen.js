@@ -209,7 +209,7 @@
       cue: 'Ellbogen etwa 45° vom Körper, Bauch fest.',
       A: P('20 44,27 48,66 57,85 61,102 66,104 72,85 61,101 66,103 72,33 61,33 72,35 61,35 72'),
       B: P('20 58,27 62,66 64,85 66,102 67,104 72,85 66,101 67,103 72,43 65,33 72,45 65,35 72') },
-    { re: /^dead bug/i, m: ['bauch','hueftbeuger'], t: 'bw', inc: 1, cap: 12, next: 'Dead Bug mit einer leichten Kurzhantel (2–4 kg) in den gestreckten Händen, wieder ab 3×8 je Seite', up: { name: 'Dead Bug mit Kurzhantel', reps: 8 },
+    { re: /^dead bug/i, m: ['bauch','hueftbeuger'], t: 'bw', inc: 1, cap: 24, alt: true, next: 'Dead Bug mit einer leichten Kurzhantel (2–4 kg) in den gestreckten Händen, wieder ab 3×16 abwechselnd', up: { name: 'Dead Bug mit Kurzhantel', reps: 16 },
       how: 'Rückenlage, Arme senkrecht nach oben, Hüfte und Knie 90° gebeugt. Gegengleich einen Arm nach hinten und das andere Bein nach vorn strecken, zurück, Seite wechseln.',
       cue: 'Der untere Rücken bleibt die ganze Zeit am Boden.',
       A: P('22 64,29 66,68 66,68 48,84 48,87 46,66 48,82 48,85 46,36 52,36 40,34 52,34 40'),

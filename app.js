@@ -634,7 +634,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
         const okS = s2.filter(x => x.ok), allOk = s2.length && s2.every(x => x.ok);
         if (allOk) doneN++;
         setsOk += okS.length; setsAll += s2.length;
-        let sub = `${t2.sets} × ${t2.reps}${k2 === 'time' ? ' s' : ''}${twoSided(e, lb, t2, k2) || t2.side ? ' je Seite' : ''}`;
+        let sub = `${t2.sets} × ${t2.reps}${k2 === 'time' ? ' s' : ''}${twoSided(e, lb, t2, k2) || t2.side ? ' je Seite' : t2.alt ? ' abwechselnd' : ''}`;
         if (p.done && okS.length) { const kgs = okS.map(x => x.kg).filter(x => x != null); sub = `${okS.length} Sätze${k2 === 'w' && kgs.length ? ' · ' + fmtKgL(Math.max(...kgs), lb) : ''}`; }
         else if (!p.done) { const sg = suggest(lb, e, t2, lastFor(M, e.name, p.id)); if (k2 === 'w' && sg.kg != null) sub += ' · ' + fmtKgL(sg.kg, lb); }
         return { name: e.name, sub, on: !!allOk || !!p.done, part: !allOk && okS.length > 0, lib: lb };
@@ -686,15 +686,21 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
     });
   }
   const swapped = (p, ex) => { const w = SWAPS[ex.name]; return w && !p.done && p.date >= w.ab ? Object.assign({}, w.ex, { side: w.ex.side || ex.side }) : ex; };
-  const exercises = p => p.workout.split('\n').map(s => s.trim()).filter(l => /^\d+\./.test(l)).map(parseExercise).map(ex => swapped(p, ex));
+  const exercises = p => p.workout.split('\n').map(s => s.trim()).filter(l => /^\d+\./.test(l)).map(altLine).map(parseExercise).map(ex => swapped(p, ex));
+  /* Abwechselnde Übungen (Dead Bug): Wiederholungen insgesamt zählen statt je Seite, „3×8 je Seite“ wird „3×16 abwechselnd“ */
+  function altLine(l) {
+    const lib = U.lib(l.replace(/^\d+\.\s*/, ''));
+    if (!lib || !lib.alt) return l;
+    return l.replace(/(\d+)×(\d+)\s+je Seite/, (_, a, b) => `${a}×${2 * b} abwechselnd`).replace(/(\d+)×\s*je Seite/, (_, b) => `${2 * b}× abwechselnd`);
+  }
   function parseExercise(line) {
     const s = line.replace(/^\d+\.\s*/, '');
-    const m = s.match(/^(.+?)\s+(\d+)×(\d+)(\s*s)?(\s+je Seite)?\s*$/);
-    if (m) return { name: m[1].trim(), sets: +m[2], reps: +m[3], secs: !!m[4], side: !!m[5], raw: s };
+    const m = s.match(/^(.+?)\s+(\d+)×(\d+)(\s*s)?(\s+je Seite)?(\s+abwechselnd)?\s*$/);
+    if (m) return { name: m[1].trim(), sets: +m[2], reps: +m[3], secs: !!m[4], side: !!m[5], alt: !!m[6], raw: s };
     return { name: s, raw: s };
   }
   function target(p, ex, lib) {
-    const t = { sets: ex.sets || 1, reps: ex.reps || 10, secs: ex.secs, side: ex.side };
+    const t = { sets: ex.sets || 1, reps: ex.reps || 10, secs: ex.secs, side: ex.side, alt: ex.alt };
     const h = (p.note || '').match(/Schwerer:\s*(\d+)×(\d+)/);
     if (h && lib && lib.t === 'w' && !lib.noHeavy) { t.sets = +h[1]; t.reps = +h[2]; t.heavy = true; }
     return t;
@@ -780,7 +786,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
   /* Knopf unter dem Obergrenzen-Hinweis: ab dem nächsten Training die schwerere Variante */
   function upText(ex, lib) {
     const up = lib.up, ul = U.lib(up.name), t = ul && ul.t === 'time';
-    return `${up.name} ${ex.sets || 3}×${up.reps}${t ? ' s' : ''}${ex.side ? ' je Seite' : ''}`;
+    return `${up.name} ${ex.sets || 3}×${up.reps}${t ? ' s' : ''}${ex.side ? ' je Seite' : ex.alt ? ' abwechselnd' : ''}`;
   }
   function swapHTML(ex, lib) {
     if (!lib || !lib.up) return '';
@@ -869,7 +875,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
     const hist = lastFor(M, ex.name, p.id), sg = suggest(lib, ex, tg, hist);
     const sets = d.ex[act] || [];
     const two = twoSided(ex, lib, tg, k);
-    const goal = `${tg.sets} × ${tg.reps}${k === 'time' ? ' s' : ''}${tg.side || two ? ' je Seite' : ''}`;
+    const goal = `${tg.sets} × ${tg.reps}${k === 'time' ? ' s' : ''}${tg.side || two ? ' je Seite' : tg.alt ? ' abwechselnd' : ''}`;
     const firstOpen = sets.findIndex(s => !s.ok);
     let h = backBar(p, `Übung ${act + 1} von ${exs.length}`) + (done ? '' : warmupHTML(p, exs, d));
     if (act > 0) h += '<div class="exlist">' + exs.slice(0, act).map(exRow).join('') + '</div>';
@@ -911,7 +917,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
   /* ---------- Stabi (Dehnen, Mobilisieren, Kräftigen ohne Geräte) ---------- */
   function mobItems(p) {
     return p.workout.split('\n').map(s => s.trim()).filter(l => /^\d+\./.test(l)).map(l => {
-      const s = l.replace(/^\d+\.\s*/, '');
+      const s = altLine(l).replace(/^\d+\.\s*/, '');
       const lib = U.lib(s);
       const sec = (s.match(/(\d+)\s*s\b/) || [])[1];
       const sets = +((s.match(/(\d+)×\d+\s*s/) || [])[1] || 1);
@@ -928,7 +934,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
         steps.push({ set: st, label: [side, v].filter(Boolean).join(' – ') || 'Halten', sub: sec + ' s' });
       });
       else if (reps && sides === 2) ['Links', 'Rechts'].forEach(side => steps.push({ set: 0, label: side, sub: reps + '×' }));
-      const stepsSum = sec ? `${steps.length} Teile à ${sec} s` : reps ? `${reps} Wiederholungen je Seite` : '';
+      const stepsSum = sec ? `${steps.length} Teile à ${sec} s` : reps ? `${reps} Wiederholungen${sides === 2 ? ' je Seite' : /abwechselnd/.test(s) ? ' abwechselnd' : ''}` : '';
       /* Ablauf in Klartext: jeder Teil bekommt seine eigene Zeit */
       const seq = parts.length > 1 ? `${parts.length} × ${sec} s, jeder Teil einzeln: ${parts.join(' → ')}` : (sec ? `${sec} s halten` : '');
       return { raw: s, name, dose, lib, sec: sec ? +sec : 0, parts, seq, steps, stepsSum };
@@ -2574,7 +2580,24 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
   };
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', readVer);
   readVer();
+  /* Beim Öffnen der App: läuft gerade ein Kraft-/Stabi-Training, direkt dorthin statt auf die zuletzt gezeigte Seite */
+  let restored = false;
+  function restoreActive() {
+    const M = model();
+    if (restored || !M || !state.cfg || !state.cfg.key) return;
+    restored = true;
+    const tk = today();
+    const p = M.plan.find(x => x.date <= tk && ['Kraft', 'Stabi'].includes(sp(x.sport).fam) && isStarted(x)) || M.plan.find(x => isStarted(x) && ['Kraft', 'Stabi'].includes(sp(x.sport).fam));
+    if (!p) return;
+    const onHeute = p.date === tk || (p.date < tk && sp(p.sport).fam === 'Kraft' && statusOf(p, M) === 'catch');
+    const v = onHeute ? 'heute' : 'woche';
+    (state.open[v] = state.open[v] || {})[p.id] = true;
+    state.scrollEx = p.id;
+    if (!onHeute) state.weekOff = Math.round((monday(parseISO(p.date)) - monday(new Date())) / (7 * 864e5));
+    if (current() !== v) { viewNow = v; history.replaceState(null, '', '#' + v); }
+  }
+  restoreActive();
   render();
-  load(true);
+  load(true).then(() => { if (!restored) { restoreActive(); if (restored) render(); } });
   window.__tri = { state, model, render };
 })();
