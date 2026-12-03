@@ -1275,6 +1275,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
   /* Beim Tipp auf Start: Context freischalten und einen unhörbaren Ton spielen, damit iOS ihn für später zulässt */
   function beepInit() {
     try {
+      if (audio && audio.state === 'interrupted') { try { audio.close(); } catch (e) { /* egal */ } audio = null; }
       const a = audioCtx();
       if (a.state !== 'running') a.resume();
       const o = a.createOscillator(), g = a.createGain();
@@ -2195,17 +2196,34 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
   }
 
   /* ---------- Pausen-Timer Kraft ---------- */
+  let restSaved = null;
   function tickRest() {
+    /* Laufende Pause merken: schließt iOS die App im Hintergrund, läuft sie nach dem Öffnen weiter */
+    const rk = state.rest ? state.rest.end : null;
+    if (rk !== restSaved) { restSaved = rk; try { if (rk) ls.set('tri:rest', { end: rk }); else ls.del('tri:rest'); } catch (e) { /* egal */ } }
     const b = $('#restbar'), kt = document.getElementById('kt-rest');
     if (!state.rest) { b.hidden = true; if (kt) { kt.textContent = ''; const a = kt.nextElementSibling; if (a) a.hidden = false; } return; }
     const left = Math.ceil((state.rest.end - Date.now()) / 1000);
     /* Bei Halteübungen zeigt der Timer-Block die Pause, die Leiste würde ihn verdecken */
-    if (kt) { b.hidden = true; kt.textContent = left > 0 ? 'Pause ' + Math.floor(left / 60) + ':' + pad(left % 60) : 'Pause vorbei'; const a = kt.nextElementSibling; if (a) a.hidden = true; if (left <= 0 && !state.rest.beeped) { state.rest.beeped = true; beep(); setTimeout(() => { state.rest = null; tickRest(); }, 4000); } return; }
+    if (kt) { b.hidden = true; kt.textContent = left > 0 ? 'Pause ' + Math.floor(left / 60) + ':' + pad(left % 60) : 'Pause vorbei'; const a = kt.nextElementSibling; if (a) a.hidden = true; if (left <= 0) restDone(left); return; }
     b.hidden = false;
-    if (left <= 0) { b.querySelector('b').textContent = 'Pause vorbei'; if (!state.rest.beeped) { state.rest.beeped = true; beep(); setTimeout(() => { state.rest = null; tickRest(); }, 4000); } return; }
+    if (left <= 0) { b.querySelector('b').textContent = 'Pause vorbei'; restDone(left); return; }
     b.querySelector('b').textContent = 'Pause ' + Math.floor(left / 60) + ':' + pad(left % 60);
   }
+  /* Pause abgelaufen: einmal Signal, nach 4 s ausblenden. Nur genau diese Pause wegräumen – wurde inzwischen ein neuer
+     Satz abgehakt, läuft dessen Pause weiter (früher hat der alte Zeitgeber die neue Pause gelöscht).
+     War die App im Hintergrund und die Pause ist schon lange vorbei, kein verspäteter Ton mehr. */
+  function restDone(left) {
+    const r = state.rest;
+    if (r.beeped) return;
+    r.beeped = true;
+    if (left > -15) beep();
+    setTimeout(() => { if (state.rest === r) { state.rest = null; tickRest(); } }, 4000);
+  }
   setInterval(() => { if (state.rest) tickRest(); }, 1000);
+  /* Nach Bildschirmsperre, Anruf oder App-Wechsel ist der Ton auf dem iPhone stumm geschaltet und lässt sich nur bei einem
+     Tipp wieder freigeben: deshalb bei jedem Tipp während eines Trainings oder einer Pause nachschauen und freischalten. */
+  document.addEventListener('touchend', () => { if ((state.rest || audio) && (!audio || audio.state !== 'running')) beepInit(); }, { capture: true, passive: true });
 
   /* ---------- Bedienung ---------- */
   document.addEventListener('click', e => {
@@ -2597,6 +2615,7 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
     if (current() !== v) { viewNow = v; history.replaceState(null, '', '#' + v); }
   }
   restoreActive();
+  { const r = ls.get('tri:rest', null); if (r && r.end > Date.now() - 5000 && !state.rest) state.rest = { end: r.end }; }
   render();
   load(true).then(() => { if (!restored) { restoreActive(); if (restored) render(); } });
   window.__tri = { state, model, render };
