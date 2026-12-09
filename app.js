@@ -246,7 +246,10 @@ const fmtKgL = (k, lib) => fmtKg(k) + (k != null && lib && lib.per ? ' ' + lib.p
     const shifts = {}, nights = new Set();
     (d.dienste || []).forEach(e => {
       const k = e.start.slice(0, 10), h = +e.start.slice(11, 13), he = +(e.ende || '').slice(11, 13);
-      if (h >= 17) nights.add(k);
+      /* Nachtdienst = geht über Mitternacht. Abendtermine wie Übungsabend oder Fortbildung zählen nicht.
+         Fehlt das Ende, gilt wie bisher der Beginn ab 17 Uhr. */
+      const ke = (e.ende || '').slice(0, 10);
+      if (ke ? ke > k : h >= 17) nights.add(k);
       shifts[k] = (shifts[k] ? shifts[k] + ', ' : '') + e.titel + ' ' + h + '–' + he + ' Uhr';
     });
     /* Einheiten mit absolvierten Trainings verbinden: gleiche Sportart und mindestens die halbe geplante Dauer
