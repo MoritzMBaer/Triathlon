@@ -121,6 +121,12 @@
       A: P('60 13,60 21,60 46,58 59,53 71,60 72,60 59,60 72,68 72,64 33,71 31,55 33,52 42'),
       B: P('60 13,60 21,60 46,72 46,72 59,78 61,60 59,60 72,68 72,56 33,53 42,64 33,70 30'),
       props: ['band', 'anker'], hl: [['P', 'Kn']], dur: 2.8 },
+    { re: /^außenrotation mit band|^aussenrotation mit band/i, m: ['schulterh','bws'], t: 'bw', sides: 2,
+      how: 'Band vor dir auf Schulterhöhe befestigen (Türanker oder Türklinke einer hohen Tür), Ende in eine Hand. Ein Schritt zurück, bis das Band leicht spannt. Oberarm seitlich auf Schulterhöhe, leicht vor dem Körper, Ellbogen 90° gebeugt, Unterarm zeigt nach vorn. Unterarm gegen den Zug nach oben drehen, bis er senkrecht steht, kurz halten. In 3 Sekunden zurück. Erst eine Seite komplett. Stärkt die Rotatorenmanschette in der Position des Armzugs beim Kraulen.',
+      cue: 'Der Ellbogen bleibt auf Schulterhöhe und an derselben Stelle, nur der Unterarm dreht. Schulter tief, nicht hochziehen. Leichtes Band reicht.',
+      A: P('60 13,60 21,60 46,61 59,60 72,68 72,59 59,58 72,65 72,67 25,80 26,59 34,59 46'),
+      B: P('60 13,60 21,60 46,61 59,60 72,68 72,59 59,58 72,65 72,67 25,69 12,59 34,59 46'),
+      props: ['wand', 'bandarm'], hl: [['En', 'Wn']], dur: 3.2 },
     /* ---------- Zuhause ohne Geräte (in den Mobility-Einheiten) ---------- */
     { re: /^wadenheben einbeinig/i, m: ['wade','soleus'], t: 'bw', sides: 2,
       how: 'Einbeinstand, Knie gestreckt, Hand leicht an der Wand, anderes Bein locker hinten. So hoch wie möglich auf den Vorfuß, oben kurz halten, in 3 Sekunden absenken.',
@@ -426,6 +432,7 @@
     if (pr.includes('pressgriff')) s.push(`<path d="M${f(p.Wn[0] + 1)} ${f(p.Wn[1])} L50 6" stroke="var(--prop)" stroke-width="2.6"/>`);
     if (pr.includes('kh1f')) s.push(khAt(p.Wf[0], p.Wf[1] + 3));
     if (pr.includes('band')) s.push(`<path d="M17 68 L${f(p.An[0])} ${f(p.An[1])}" stroke="var(--c)" stroke-width="1.6"/>`);
+    if (pr.includes('bandarm')) s.push(`<path d="M96 26 L${f(p.Wn[0])} ${f(p.Wn[1])}" stroke="var(--c)" stroke-width="1.6"/>`);
     if (pr.includes('gball')) s.push(`<circle cx="${f(p.An[0] + 3)}" cy="64" r="8" fill="var(--c)" fill-opacity=".85" stroke="none"/>`);
     if (pr.includes('scheibe')) s.push(`<rect x="${f(p.P[0] - 8)}" y="${f(p.P[1] - 9)}" width="16" height="6" rx="3" fill="var(--c)"/>`);
     return s.join('');
